@@ -3,6 +3,7 @@ resolver = "3"
 members = [
     "generator",
     "crates/tutti-vst3-sys",
+    "cxx-roundtrip",
 ]
 
 [workspace.package]

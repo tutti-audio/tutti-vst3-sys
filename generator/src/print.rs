@@ -443,6 +443,27 @@ impl<W: Write> RustPrinter<W> {
 
             writeln!(self.sink, "{indent}}}")?;
 
+            // The vtable is the base's vtable, then one pointer per own method in declaration
+            // order, as the C++ ABIs lay it out.
+            let start = match record.bases.first() {
+                Some(base) => format!("::core::mem::size_of::<{}Vtbl>()", base.name),
+                None => "0".to_string(),
+            };
+            writeln!(self.sink, "{indent}const _: () = {{")?;
+            writeln!(
+                self.sink,
+                "{indent}    assert!(::core::mem::size_of::<{name}Vtbl>() == {start} + {} * ::core::mem::size_of::<usize>());",
+                record.virtual_methods.len()
+            )?;
+            for (i, method) in record.virtual_methods.iter().enumerate() {
+                writeln!(
+                    self.sink,
+                    "{indent}    assert!(::core::mem::offset_of!({name}Vtbl, {}) == {start} + {i} * ::core::mem::size_of::<usize>());",
+                    method.name,
+                )?;
+            }
+            writeln!(self.sink, "{indent}}};")?;
+
             if record.emit_interface_trait {
                 write!(self.sink, "{indent}pub trait {name}Trait")?;
                 {

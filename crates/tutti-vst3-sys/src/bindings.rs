@@ -370,6 +370,12 @@ pub mod Steinberg {
             this: *mut FUnknown,
         ) -> uint32,
     }
+    const _: () = {
+        assert!(::core::mem::size_of::<FUnknownVtbl>() == 0 + 3 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(FUnknownVtbl, queryInterface) == 0 + 0 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(FUnknownVtbl, addRef) == 0 + 1 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(FUnknownVtbl, release) == 0 + 2 * ::core::mem::size_of::<usize>());
+    };
     mod __FVariant_wrapper {
         #[allow(unused_imports)]
         use super::*;
@@ -526,6 +532,19 @@ pub mod Steinberg {
             attrID: IAttrID,
         ) -> uint32,
     }
+    const _: () = {
+        assert!(::core::mem::size_of::<IAttributesVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 10 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IAttributesVtbl, set) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IAttributesVtbl, queue) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IAttributesVtbl, setBinaryData) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IAttributesVtbl, get) == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IAttributesVtbl, unqueue) == ::core::mem::size_of::<FUnknownVtbl>() + 4 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IAttributesVtbl, getQueueItemCount) == ::core::mem::size_of::<FUnknownVtbl>() + 5 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IAttributesVtbl, resetQueue) == ::core::mem::size_of::<FUnknownVtbl>() + 6 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IAttributesVtbl, resetAllQueues) == ::core::mem::size_of::<FUnknownVtbl>() + 7 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IAttributesVtbl, getBinaryData) == ::core::mem::size_of::<FUnknownVtbl>() + 8 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IAttributesVtbl, getBinaryDataSize) == ::core::mem::size_of::<FUnknownVtbl>() + 9 * ::core::mem::size_of::<usize>());
+    };
     pub trait IAttributesTrait {
         unsafe fn set(
             &self,
@@ -943,6 +962,11 @@ pub mod Steinberg {
             index: int32,
         ) -> IAttrID,
     }
+    const _: () = {
+        assert!(::core::mem::size_of::<IAttributes2Vtbl>() == ::core::mem::size_of::<IAttributesVtbl>() + 2 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IAttributes2Vtbl, countAttributes) == ::core::mem::size_of::<IAttributesVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IAttributes2Vtbl, getAttributeID) == ::core::mem::size_of::<IAttributesVtbl>() + 1 * ::core::mem::size_of::<usize>());
+    };
     pub trait IAttributes2Trait: IAttributesTrait {
         unsafe fn countAttributes(
             &self,
@@ -1094,6 +1118,13 @@ pub mod Steinberg {
                 pos: *mut int64,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IBStreamVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 4 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IBStreamVtbl, read) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IBStreamVtbl, write) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IBStreamVtbl, seek) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IBStreamVtbl, tell) == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+        };
         pub trait IBStreamTrait {
             unsafe fn read(
                 &self,
@@ -1332,6 +1363,10 @@ pub mod Steinberg {
             this: *mut ICloneable,
         ) -> *mut FUnknown,
     }
+    const _: () = {
+        assert!(::core::mem::size_of::<ICloneableVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(ICloneableVtbl, clone) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+    };
     pub trait ICloneableTrait {
         unsafe fn clone(
             &self,
@@ -1435,6 +1470,10 @@ pub mod Steinberg {
                 message: int32,
             ),
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IDependentVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IDependentVtbl, update) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait IDependentTrait {
             unsafe fn update(
                 &self,
@@ -1568,6 +1607,12 @@ pub mod Steinberg {
             message: *mut IString,
         ) -> tresult,
     }
+    const _: () = {
+        assert!(::core::mem::size_of::<IErrorContextVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IErrorContextVtbl, disableErrorUI) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IErrorContextVtbl, errorMessageShown) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IErrorContextVtbl, getErrorMessage) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+    };
     pub trait IErrorContextTrait {
         unsafe fn disableErrorUI(
             &self,
@@ -1733,6 +1778,12 @@ pub mod Steinberg {
             _0: *mut IAttributes,
         ) -> tresult,
     }
+    const _: () = {
+        assert!(::core::mem::size_of::<IPersistentVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPersistentVtbl, getClassID) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPersistentVtbl, saveAttributes) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPersistentVtbl, loadAttributes) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+    };
     pub trait IPersistentTrait {
         unsafe fn getClassID(
             &self,
@@ -1896,6 +1947,10 @@ pub mod Steinberg {
             newSize: *mut ViewRect,
         ) -> tresult,
     }
+    const _: () = {
+        assert!(::core::mem::size_of::<IPlugFrameVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPlugFrameVtbl, resizeView) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+    };
     pub trait IPlugFrameTrait {
         unsafe fn resizeView(
             &self,
@@ -2050,6 +2105,21 @@ pub mod Steinberg {
             rect: *mut ViewRect,
         ) -> tresult,
     }
+    const _: () = {
+        assert!(::core::mem::size_of::<IPlugViewVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 12 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPlugViewVtbl, isPlatformTypeSupported) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPlugViewVtbl, attached) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPlugViewVtbl, removed) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPlugViewVtbl, onWheel) == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPlugViewVtbl, onKeyDown) == ::core::mem::size_of::<FUnknownVtbl>() + 4 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPlugViewVtbl, onKeyUp) == ::core::mem::size_of::<FUnknownVtbl>() + 5 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPlugViewVtbl, getSize) == ::core::mem::size_of::<FUnknownVtbl>() + 6 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPlugViewVtbl, onSize) == ::core::mem::size_of::<FUnknownVtbl>() + 7 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPlugViewVtbl, onFocus) == ::core::mem::size_of::<FUnknownVtbl>() + 8 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPlugViewVtbl, setFrame) == ::core::mem::size_of::<FUnknownVtbl>() + 9 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPlugViewVtbl, canResize) == ::core::mem::size_of::<FUnknownVtbl>() + 10 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPlugViewVtbl, checkSizeConstraint) == ::core::mem::size_of::<FUnknownVtbl>() + 11 * ::core::mem::size_of::<usize>());
+    };
     pub trait IPlugViewTrait {
         unsafe fn isPlatformTypeSupported(
             &self,
@@ -2502,6 +2572,10 @@ pub mod Steinberg {
                 factor: ScaleFactor,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IPlugViewContentScaleSupportVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IPlugViewContentScaleSupportVtbl, setContentScaleFactor) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait IPlugViewContentScaleSupportTrait {
             unsafe fn setContentScaleFactor(
                 &self,
@@ -2614,6 +2688,11 @@ pub mod Steinberg {
             this: *mut IPluginBase,
         ) -> tresult,
     }
+    const _: () = {
+        assert!(::core::mem::size_of::<IPluginBaseVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPluginBaseVtbl, initialize) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPluginBaseVtbl, terminate) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+    };
     pub trait IPluginBaseTrait {
         unsafe fn initialize(
             &self,
@@ -2741,6 +2820,10 @@ pub mod Steinberg {
             stream: *mut IBStream,
         ) -> tresult,
     }
+    const _: () = {
+        assert!(::core::mem::size_of::<IPluginCompatibilityVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPluginCompatibilityVtbl, getCompatibilityJSON) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+    };
     pub trait IPluginCompatibilityTrait {
         unsafe fn getCompatibilityJSON(
             &self,
@@ -2857,6 +2940,13 @@ pub mod Steinberg {
             obj: *mut *mut ::core::ffi::c_void,
         ) -> tresult,
     }
+    const _: () = {
+        assert!(::core::mem::size_of::<IPluginFactoryVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 4 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPluginFactoryVtbl, getFactoryInfo) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPluginFactoryVtbl, countClasses) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPluginFactoryVtbl, getClassInfo) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPluginFactoryVtbl, createInstance) == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+    };
     pub trait IPluginFactoryTrait {
         unsafe fn getFactoryInfo(
             &self,
@@ -3062,6 +3152,10 @@ pub mod Steinberg {
             info: *mut PClassInfo2,
         ) -> tresult,
     }
+    const _: () = {
+        assert!(::core::mem::size_of::<IPluginFactory2Vtbl>() == ::core::mem::size_of::<IPluginFactoryVtbl>() + 1 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPluginFactory2Vtbl, getClassInfo2) == ::core::mem::size_of::<IPluginFactoryVtbl>() + 0 * ::core::mem::size_of::<usize>());
+    };
     pub trait IPluginFactory2Trait: IPluginFactoryTrait {
         unsafe fn getClassInfo2(
             &self,
@@ -3179,6 +3273,11 @@ pub mod Steinberg {
             context: *mut FUnknown,
         ) -> tresult,
     }
+    const _: () = {
+        assert!(::core::mem::size_of::<IPluginFactory3Vtbl>() == ::core::mem::size_of::<IPluginFactory2Vtbl>() + 2 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPluginFactory3Vtbl, getClassInfoUnicode) == ::core::mem::size_of::<IPluginFactory2Vtbl>() + 0 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IPluginFactory3Vtbl, setHostContext) == ::core::mem::size_of::<IPluginFactory2Vtbl>() + 1 * ::core::mem::size_of::<usize>());
+    };
     pub trait IPluginFactory3Trait: IPluginFactory2Trait {
         unsafe fn getClassInfoUnicode(
             &self,
@@ -3322,6 +3421,11 @@ pub mod Steinberg {
             size: int64,
         ) -> tresult,
     }
+    const _: () = {
+        assert!(::core::mem::size_of::<ISizeableStreamVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(ISizeableStreamVtbl, getStreamSize) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(ISizeableStreamVtbl, setStreamSize) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+    };
     pub trait ISizeableStreamTrait {
         unsafe fn getStreamSize(
             &self,
@@ -3472,6 +3576,15 @@ pub mod Steinberg {
             this: *mut IString,
         ) -> bool,
     }
+    const _: () = {
+        assert!(::core::mem::size_of::<IStringVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 6 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IStringVtbl, setText8) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IStringVtbl, setText16) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IStringVtbl, getText8) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IStringVtbl, getText16) == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IStringVtbl, take) == ::core::mem::size_of::<FUnknownVtbl>() + 4 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IStringVtbl, isWideString) == ::core::mem::size_of::<FUnknownVtbl>() + 5 * ::core::mem::size_of::<usize>());
+    };
     pub trait IStringTrait {
         unsafe fn setText8(
             &self,
@@ -3714,6 +3827,10 @@ pub mod Steinberg {
             text: *const char8,
         ),
     }
+    const _: () = {
+        assert!(::core::mem::size_of::<IStringResultVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IStringResultVtbl, setText) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+    };
     pub trait IStringResultTrait {
         unsafe fn setText(
             &self,
@@ -3832,6 +3949,13 @@ pub mod Steinberg {
             message: int32,
         ) -> tresult,
     }
+    const _: () = {
+        assert!(::core::mem::size_of::<IUpdateHandlerVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 4 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IUpdateHandlerVtbl, addDependent) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IUpdateHandlerVtbl, removeDependent) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IUpdateHandlerVtbl, triggerUpdates) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IUpdateHandlerVtbl, deferUpdates) == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+    };
     pub trait IUpdateHandlerTrait {
         unsafe fn addDependent(
             &self,
@@ -4053,6 +4177,12 @@ pub mod Steinberg {
             display: *mut wl_display,
         ) -> *mut xdg_toplevel,
     }
+    const _: () = {
+        assert!(::core::mem::size_of::<IWaylandFrameVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IWaylandFrameVtbl, getWaylandSurface) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IWaylandFrameVtbl, getParentSurface) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IWaylandFrameVtbl, getParentToplevel) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+    };
     pub trait IWaylandFrameTrait {
         unsafe fn getWaylandSurface(
             &self,
@@ -4223,6 +4353,11 @@ pub mod Steinberg {
             display: *mut wl_display,
         ) -> tresult,
     }
+    const _: () = {
+        assert!(::core::mem::size_of::<IWaylandHostVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IWaylandHostVtbl, openWaylandConnection) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        assert!(::core::mem::offset_of!(IWaylandHostVtbl, closeWaylandConnection) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+    };
     pub trait IWaylandHostTrait {
         unsafe fn openWaylandConnection(
             &self,
@@ -4661,6 +4796,10 @@ pub mod Steinberg {
                 fd: FileDescriptor,
             ),
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IEventHandlerVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEventHandlerVtbl, onFDIsSet) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait IEventHandlerTrait {
             unsafe fn onFDIsSet(
                 &self,
@@ -4777,6 +4916,13 @@ pub mod Steinberg {
                 handler: *mut ITimerHandler,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IRunLoopVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 4 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IRunLoopVtbl, registerEventHandler) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IRunLoopVtbl, unregisterEventHandler) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IRunLoopVtbl, registerTimer) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IRunLoopVtbl, unregisterTimer) == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+        };
         pub trait IRunLoopTrait {
             unsafe fn registerEventHandler(
                 &self,
@@ -4978,6 +5124,10 @@ pub mod Steinberg {
                 this: *mut ITimerHandler,
             ),
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<ITimerHandlerVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(ITimerHandlerVtbl, onTimer) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait ITimerHandlerTrait {
             unsafe fn onTimer(
                 &self,
@@ -5685,6 +5835,17 @@ pub mod Steinberg {
                     sizeInBytes: *mut uint32,
                 ) -> tresult,
             }
+            const _: () = {
+                assert!(::core::mem::size_of::<IAttributeListVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 8 * ::core::mem::size_of::<usize>());
+                assert!(::core::mem::offset_of!(IAttributeListVtbl, setInt) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+                assert!(::core::mem::offset_of!(IAttributeListVtbl, getInt) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+                assert!(::core::mem::offset_of!(IAttributeListVtbl, setFloat) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+                assert!(::core::mem::offset_of!(IAttributeListVtbl, getFloat) == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+                assert!(::core::mem::offset_of!(IAttributeListVtbl, setString) == ::core::mem::size_of::<FUnknownVtbl>() + 4 * ::core::mem::size_of::<usize>());
+                assert!(::core::mem::offset_of!(IAttributeListVtbl, getString) == ::core::mem::size_of::<FUnknownVtbl>() + 5 * ::core::mem::size_of::<usize>());
+                assert!(::core::mem::offset_of!(IAttributeListVtbl, setBinary) == ::core::mem::size_of::<FUnknownVtbl>() + 6 * ::core::mem::size_of::<usize>());
+                assert!(::core::mem::offset_of!(IAttributeListVtbl, getBinary) == ::core::mem::size_of::<FUnknownVtbl>() + 7 * ::core::mem::size_of::<usize>());
+            };
             pub trait IAttributeListTrait {
                 unsafe fn setInt(
                     &self,
@@ -6061,6 +6222,10 @@ pub mod Steinberg {
                 latencyInSamples: uint32,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IAudioPresentationLatencyVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IAudioPresentationLatencyVtbl, setAudioPresentationLatencySamples) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait IAudioPresentationLatencyTrait {
             unsafe fn setAudioPresentationLatencySamples(
                 &self,
@@ -6204,6 +6369,17 @@ pub mod Steinberg {
                 this: *mut IAudioProcessor,
             ) -> uint32,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IAudioProcessorVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 8 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IAudioProcessorVtbl, setBusArrangements) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IAudioProcessorVtbl, getBusArrangement) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IAudioProcessorVtbl, canProcessSampleSize) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IAudioProcessorVtbl, getLatencySamples) == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IAudioProcessorVtbl, setupProcessing) == ::core::mem::size_of::<FUnknownVtbl>() + 4 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IAudioProcessorVtbl, setProcessing) == ::core::mem::size_of::<FUnknownVtbl>() + 5 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IAudioProcessorVtbl, process) == ::core::mem::size_of::<FUnknownVtbl>() + 6 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IAudioProcessorVtbl, getTailSamples) == ::core::mem::size_of::<FUnknownVtbl>() + 7 * ::core::mem::size_of::<usize>());
+        };
         pub trait IAudioProcessorTrait {
             unsafe fn setBusArrangements(
                 &self,
@@ -6536,6 +6712,10 @@ pub mod Steinberg {
                     state: int32,
                 ) -> tresult,
             }
+            const _: () = {
+                assert!(::core::mem::size_of::<IAutomationStateVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+                assert!(::core::mem::offset_of!(IAutomationStateVtbl, setAutomationState) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            };
             pub trait IAutomationStateTrait {
                 unsafe fn setAutomationState(
                     &self,
@@ -6695,6 +6875,18 @@ pub mod Steinberg {
                 state: *mut IBStream,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IComponentVtbl>() == ::core::mem::size_of::<IPluginBaseVtbl>() + 9 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IComponentVtbl, getControllerClassId) == ::core::mem::size_of::<IPluginBaseVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IComponentVtbl, setIoMode) == ::core::mem::size_of::<IPluginBaseVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IComponentVtbl, getBusCount) == ::core::mem::size_of::<IPluginBaseVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IComponentVtbl, getBusInfo) == ::core::mem::size_of::<IPluginBaseVtbl>() + 3 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IComponentVtbl, getRoutingInfo) == ::core::mem::size_of::<IPluginBaseVtbl>() + 4 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IComponentVtbl, activateBus) == ::core::mem::size_of::<IPluginBaseVtbl>() + 5 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IComponentVtbl, setActive) == ::core::mem::size_of::<IPluginBaseVtbl>() + 6 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IComponentVtbl, setState) == ::core::mem::size_of::<IPluginBaseVtbl>() + 7 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IComponentVtbl, getState) == ::core::mem::size_of::<IPluginBaseVtbl>() + 8 * ::core::mem::size_of::<usize>());
+        };
         pub trait IComponentTrait: IPluginBaseTrait {
             unsafe fn getControllerClassId(
                 &self,
@@ -7091,6 +7283,13 @@ pub mod Steinberg {
                 flags: int32,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IComponentHandlerVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 4 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IComponentHandlerVtbl, beginEdit) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IComponentHandlerVtbl, performEdit) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IComponentHandlerVtbl, endEdit) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IComponentHandlerVtbl, restartComponent) == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+        };
         pub trait IComponentHandlerTrait {
             unsafe fn beginEdit(
                 &self,
@@ -7298,6 +7497,13 @@ pub mod Steinberg {
                 this: *mut IComponentHandler2,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IComponentHandler2Vtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 4 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IComponentHandler2Vtbl, setDirty) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IComponentHandler2Vtbl, requestOpenEditor) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IComponentHandler2Vtbl, startGroupEdit) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IComponentHandler2Vtbl, finishGroupEdit) == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+        };
         pub trait IComponentHandler2Trait {
             unsafe fn setDirty(
                 &self,
@@ -7481,6 +7687,10 @@ pub mod Steinberg {
                 paramID: *const ParamID,
             ) -> *mut IContextMenu,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IComponentHandler3Vtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IComponentHandler3Vtbl, createContextMenu) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait IComponentHandler3Trait {
             unsafe fn createContextMenu(
                 &self,
@@ -7591,6 +7801,10 @@ pub mod Steinberg {
                 state: TBool,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IComponentHandlerBusActivationVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IComponentHandlerBusActivationVtbl, requestBusActivation) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait IComponentHandlerBusActivationTrait {
             unsafe fn requestBusActivation(
                 &self,
@@ -7708,6 +7922,10 @@ pub mod Steinberg {
                 systemTime: *mut int64,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IComponentHandlerSystemTimeVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IComponentHandlerSystemTimeVtbl, getSystemTime) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait IComponentHandlerSystemTimeTrait {
             unsafe fn getSystemTime(
                 &self,
@@ -7818,6 +8036,12 @@ pub mod Steinberg {
                 message: *mut IMessage,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IConnectionPointVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IConnectionPointVtbl, connect) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IConnectionPointVtbl, disconnect) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IConnectionPointVtbl, notify) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+        };
         pub trait IConnectionPointTrait {
             unsafe fn connect(
                 &self,
@@ -8005,6 +8229,14 @@ pub mod Steinberg {
                     y: UCoord,
                 ) -> tresult,
             }
+            const _: () = {
+                assert!(::core::mem::size_of::<IContextMenuVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 5 * ::core::mem::size_of::<usize>());
+                assert!(::core::mem::offset_of!(IContextMenuVtbl, getItemCount) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+                assert!(::core::mem::offset_of!(IContextMenuVtbl, getItem) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+                assert!(::core::mem::offset_of!(IContextMenuVtbl, addItem) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+                assert!(::core::mem::offset_of!(IContextMenuVtbl, removeItem) == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+                assert!(::core::mem::offset_of!(IContextMenuVtbl, popup) == ::core::mem::size_of::<FUnknownVtbl>() + 4 * ::core::mem::size_of::<usize>());
+            };
             pub trait IContextMenuTrait {
                 unsafe fn getItemCount(
                     &self,
@@ -8292,6 +8524,10 @@ pub mod Steinberg {
                 tag: int32,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IContextMenuTargetVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IContextMenuTargetVtbl, executeMenuItem) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait IContextMenuTargetTrait {
             unsafe fn executeMenuItem(
                 &self,
@@ -8414,6 +8650,13 @@ pub mod Steinberg {
                 sendToController: TBool,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IDataExchangeHandlerVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 4 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IDataExchangeHandlerVtbl, openQueue) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IDataExchangeHandlerVtbl, closeQueue) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IDataExchangeHandlerVtbl, lockBlock) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IDataExchangeHandlerVtbl, freeBlock) == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+        };
         pub trait IDataExchangeHandlerTrait {
             unsafe fn openQueue(
                 &self,
@@ -8659,6 +8902,12 @@ pub mod Steinberg {
                 onBackgroundThread: TBool,
             ),
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IDataExchangeReceiverVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IDataExchangeReceiverVtbl, queueOpened) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IDataExchangeReceiverVtbl, queueClosed) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IDataExchangeReceiverVtbl, onDataExchangeBlocksReceived) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+        };
         pub trait IDataExchangeReceiverTrait {
             unsafe fn queueOpened(
                 &self,
@@ -8903,6 +9152,22 @@ pub mod Steinberg {
                 name: FIDString,
             ) -> *mut IPlugView,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IEditControllerVtbl>() == ::core::mem::size_of::<IPluginBaseVtbl>() + 13 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEditControllerVtbl, setComponentState) == ::core::mem::size_of::<IPluginBaseVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEditControllerVtbl, setState) == ::core::mem::size_of::<IPluginBaseVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEditControllerVtbl, getState) == ::core::mem::size_of::<IPluginBaseVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEditControllerVtbl, getParameterCount) == ::core::mem::size_of::<IPluginBaseVtbl>() + 3 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEditControllerVtbl, getParameterInfo) == ::core::mem::size_of::<IPluginBaseVtbl>() + 4 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEditControllerVtbl, getParamStringByValue) == ::core::mem::size_of::<IPluginBaseVtbl>() + 5 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEditControllerVtbl, getParamValueByString) == ::core::mem::size_of::<IPluginBaseVtbl>() + 6 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEditControllerVtbl, normalizedParamToPlain) == ::core::mem::size_of::<IPluginBaseVtbl>() + 7 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEditControllerVtbl, plainParamToNormalized) == ::core::mem::size_of::<IPluginBaseVtbl>() + 8 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEditControllerVtbl, getParamNormalized) == ::core::mem::size_of::<IPluginBaseVtbl>() + 9 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEditControllerVtbl, setParamNormalized) == ::core::mem::size_of::<IPluginBaseVtbl>() + 10 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEditControllerVtbl, setComponentHandler) == ::core::mem::size_of::<IPluginBaseVtbl>() + 11 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEditControllerVtbl, createView) == ::core::mem::size_of::<IPluginBaseVtbl>() + 12 * ::core::mem::size_of::<usize>());
+        };
         pub trait IEditControllerTrait: IPluginBaseTrait {
             unsafe fn setComponentState(
                 &self,
@@ -9409,6 +9674,12 @@ pub mod Steinberg {
                 onlyCheck: TBool,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IEditController2Vtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEditController2Vtbl, setKnobMode) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEditController2Vtbl, openHelp) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEditController2Vtbl, openAboutBox) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+        };
         pub trait IEditController2Trait {
             unsafe fn setKnobMode(
                 &self,
@@ -9575,6 +9846,11 @@ pub mod Steinberg {
                 paramID: ParamID,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IEditControllerHostEditingVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEditControllerHostEditingVtbl, beginEditFromHost) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEditControllerHostEditingVtbl, endEditFromHost) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+        };
         pub trait IEditControllerHostEditingTrait {
             unsafe fn beginEditFromHost(
                 &self,
@@ -9715,6 +9991,12 @@ pub mod Steinberg {
                 e: *mut Event,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IEventListVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEventListVtbl, getEventCount) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEventListVtbl, getEvent) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IEventListVtbl, addEvent) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+        };
         pub trait IEventListTrait {
             unsafe fn getEventCount(
                 &self,
@@ -9883,6 +10165,11 @@ pub mod Steinberg {
                 obj: *mut *mut ::core::ffi::c_void,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IHostApplicationVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IHostApplicationVtbl, getName) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IHostApplicationVtbl, createInstance) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+        };
         pub trait IHostApplicationTrait {
             unsafe fn getName(
                 &self,
@@ -10025,6 +10312,10 @@ pub mod Steinberg {
                 newState: TBool,
             ),
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IInterAppAudioConnectionNotificationVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IInterAppAudioConnectionNotificationVtbl, onInterAppAudioConnectionStateChange) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait IInterAppAudioConnectionNotificationTrait {
             unsafe fn onInterAppAudioConnectionStateChange(
                 &self,
@@ -10153,6 +10444,17 @@ pub mod Steinberg {
                 this: *mut IInterAppAudioHost,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IInterAppAudioHostVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 8 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IInterAppAudioHostVtbl, getScreenSize) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IInterAppAudioHostVtbl, connectedToHost) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IInterAppAudioHostVtbl, switchToHost) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IInterAppAudioHostVtbl, sendRemoteControlEvent) == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IInterAppAudioHostVtbl, getHostIcon) == ::core::mem::size_of::<FUnknownVtbl>() + 4 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IInterAppAudioHostVtbl, scheduleEventFromUI) == ::core::mem::size_of::<FUnknownVtbl>() + 5 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IInterAppAudioHostVtbl, createPresetManager) == ::core::mem::size_of::<FUnknownVtbl>() + 6 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IInterAppAudioHostVtbl, showSettingsView) == ::core::mem::size_of::<FUnknownVtbl>() + 7 * ::core::mem::size_of::<usize>());
+        };
         pub trait IInterAppAudioHostTrait {
             unsafe fn getScreenSize(
                 &self,
@@ -10463,6 +10765,13 @@ pub mod Steinberg {
                 this: *mut IInterAppAudioPresetManager,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IInterAppAudioPresetManagerVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 4 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IInterAppAudioPresetManagerVtbl, runLoadPresetBrowser) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IInterAppAudioPresetManagerVtbl, runSavePresetBrowser) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IInterAppAudioPresetManagerVtbl, loadNextPreset) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IInterAppAudioPresetManagerVtbl, loadPreviousPreset) == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+        };
         pub trait IInterAppAudioPresetManagerTrait {
             unsafe fn runLoadPresetBrowser(
                 &self,
@@ -10643,6 +10952,11 @@ pub mod Steinberg {
                 info: *mut KeyswitchInfo,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IKeyswitchControllerVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IKeyswitchControllerVtbl, getKeyswitchCount) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IKeyswitchControllerVtbl, getKeyswitchInfo) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+        };
         pub trait IKeyswitchControllerTrait {
             unsafe fn getKeyswitchCount(
                 &self,
@@ -10801,6 +11115,12 @@ pub mod Steinberg {
                 this: *mut IMessage,
             ) -> *mut IAttributeList,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IMessageVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IMessageVtbl, getMessageID) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IMessageVtbl, setMessageID) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IMessageVtbl, getAttributes) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+        };
         pub trait IMessageTrait {
             unsafe fn getMessageID(
                 &self,
@@ -10955,6 +11275,10 @@ pub mod Steinberg {
                 midiCC: CtrlNumber,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IMidiLearnVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IMidiLearnVtbl, onLiveMIDIControllerInput) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait IMidiLearnTrait {
             unsafe fn onLiveMIDIControllerInput(
                 &self,
@@ -11075,6 +11399,11 @@ pub mod Steinberg {
                 midiCC: CtrlNumber,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IMidiLearn2Vtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IMidiLearn2Vtbl, onLiveMidi2ControllerInput) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IMidiLearn2Vtbl, onLiveMidi1ControllerInput) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+        };
         pub trait IMidiLearn2Trait {
             unsafe fn onLiveMidi2ControllerInput(
                 &self,
@@ -11230,6 +11559,10 @@ pub mod Steinberg {
                 id: *mut ParamID,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IMidiMappingVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IMidiMappingVtbl, getMidiControllerAssignment) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait IMidiMappingTrait {
             unsafe fn getMidiControllerAssignment(
                 &self,
@@ -11361,6 +11694,13 @@ pub mod Steinberg {
                 list: *const Midi1ControllerParamIDAssignmentList,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IMidiMapping2Vtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 4 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IMidiMapping2Vtbl, getNumMidi2ControllerAssignments) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IMidiMapping2Vtbl, getMidi2ControllerAssignments) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IMidiMapping2Vtbl, getNumMidi1ControllerAssignments) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IMidiMapping2Vtbl, getMidi1ControllerAssignments) == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+        };
         pub trait IMidiMapping2Trait {
             unsafe fn getNumMidi2ControllerAssignments(
                 &self,
@@ -11587,6 +11927,13 @@ pub mod Steinberg {
                 valueNormalized: *mut NoteExpressionValue,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<INoteExpressionControllerVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 4 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(INoteExpressionControllerVtbl, getNoteExpressionCount) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(INoteExpressionControllerVtbl, getNoteExpressionInfo) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(INoteExpressionControllerVtbl, getNoteExpressionStringByValue) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(INoteExpressionControllerVtbl, getNoteExpressionValueByString) == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+        };
         pub trait INoteExpressionControllerTrait {
             unsafe fn getNoteExpressionCount(
                 &self,
@@ -11841,6 +12188,10 @@ pub mod Steinberg {
                 list: *mut PhysicalUIMapList,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<INoteExpressionPhysicalUIMappingVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(INoteExpressionPhysicalUIMappingVtbl, getPhysicalUIMapping) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait INoteExpressionPhysicalUIMappingTrait {
             unsafe fn getPhysicalUIMapping(
                 &self,
@@ -11967,6 +12318,13 @@ pub mod Steinberg {
                 index: *mut int32,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IParamValueQueueVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 4 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IParamValueQueueVtbl, getParameterId) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IParamValueQueueVtbl, getPointCount) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IParamValueQueueVtbl, getPoint) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IParamValueQueueVtbl, addPoint) == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+        };
         pub trait IParamValueQueueTrait {
             unsafe fn getParameterId(
                 &self,
@@ -12177,6 +12535,12 @@ pub mod Steinberg {
                 index: *mut int32,
             ) -> *mut IParamValueQueue,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IParameterChangesVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IParameterChangesVtbl, getParameterCount) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IParameterChangesVtbl, getParameterData) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IParameterChangesVtbl, addParameterData) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+        };
         pub trait IParameterChangesTrait {
             unsafe fn getParameterCount(
                 &self,
@@ -12341,6 +12705,10 @@ pub mod Steinberg {
                 resultTag: *mut ParamID,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IParameterFinderVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IParameterFinderVtbl, findParameter) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait IParameterFinderTrait {
             unsafe fn findParameter(
                 &self,
@@ -12455,6 +12823,10 @@ pub mod Steinberg {
                 paramID: *mut ParamID,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IParameterFunctionNameVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IParameterFunctionNameVtbl, getParameterIDFromFunctionName) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait IParameterFunctionNameTrait {
             unsafe fn getParameterIDFromFunctionName(
                 &self,
@@ -12567,6 +12939,10 @@ pub mod Steinberg {
                 _iid: *const TUID,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IPlugInterfaceSupportVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IPlugInterfaceSupportVtbl, isPlugInterfaceSupported) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait IPlugInterfaceSupportTrait {
             unsafe fn isPlugInterfaceSupported(
                 &self,
@@ -12669,6 +13045,10 @@ pub mod Steinberg {
                 prefetchable: *mut PrefetchableSupport,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IPrefetchableSupportVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IPrefetchableSupportVtbl, getPrefetchableSupport) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait IPrefetchableSupportTrait {
             unsafe fn getPrefetchableSupport(
                 &self,
@@ -12775,6 +13155,10 @@ pub mod Steinberg {
                     this: *mut IProcessContextRequirements,
                 ) -> uint32,
             }
+            const _: () = {
+                assert!(::core::mem::size_of::<IProcessContextRequirementsVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+                assert!(::core::mem::offset_of!(IProcessContextRequirementsVtbl, getProcessContextRequirements) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            };
             pub trait IProcessContextRequirementsTrait {
                 unsafe fn getProcessContextRequirements(
                     &self,
@@ -12909,6 +13293,12 @@ pub mod Steinberg {
                 data: *mut IBStream,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IProgramListDataVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IProgramListDataVtbl, programDataSupported) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IProgramListDataVtbl, getProgramData) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IProgramListDataVtbl, setProgramData) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+        };
         pub trait IProgramListDataTrait {
             unsafe fn programDataSupported(
                 &self,
@@ -13107,6 +13497,12 @@ pub mod Steinberg {
                     id: ID,
                 ) -> tresult,
             }
+            const _: () = {
+                assert!(::core::mem::size_of::<IProgressVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+                assert!(::core::mem::offset_of!(IProgressVtbl, start) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+                assert!(::core::mem::offset_of!(IProgressVtbl, update) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+                assert!(::core::mem::offset_of!(IProgressVtbl, finish) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            };
             pub trait IProgressTrait {
                 unsafe fn start(
                     &self,
@@ -13300,6 +13696,10 @@ pub mod Steinberg {
                 newParamID: *mut ParamID,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IRemapParamIDVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IRemapParamIDVtbl, getCompatibleParamID) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait IRemapParamIDTrait {
             unsafe fn getCompatibleParamID(
                 &self,
@@ -13415,6 +13815,11 @@ pub mod Steinberg {
                 this: *mut IStreamAttributes,
             ) -> *mut IAttributeList,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IStreamAttributesVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IStreamAttributesVtbl, getFileName) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IStreamAttributesVtbl, getAttributes) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+        };
         pub trait IStreamAttributesTrait {
             unsafe fn getFileName(
                 &self,
@@ -13552,6 +13957,12 @@ pub mod Steinberg {
                 data: *mut IBStream,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IUnitDataVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IUnitDataVtbl, unitDataSupported) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IUnitDataVtbl, getUnitData) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IUnitDataVtbl, setUnitData) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+        };
         pub trait IUnitDataTrait {
             unsafe fn unitDataSupported(
                 &self,
@@ -13729,6 +14140,11 @@ pub mod Steinberg {
                 programIndex: int32,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IUnitHandlerVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IUnitHandlerVtbl, notifyUnitSelection) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IUnitHandlerVtbl, notifyProgramListChange) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+        };
         pub trait IUnitHandlerTrait {
             unsafe fn notifyUnitSelection(
                 &self,
@@ -13865,6 +14281,10 @@ pub mod Steinberg {
                 this: *mut IUnitHandler2,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IUnitHandler2Vtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IUnitHandler2Vtbl, notifyUnitByBusChange) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait IUnitHandler2Trait {
             unsafe fn notifyUnitByBusChange(
                 &self,
@@ -14020,6 +14440,21 @@ pub mod Steinberg {
                 data: *mut IBStream,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IUnitInfoVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 12 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IUnitInfoVtbl, getUnitCount) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IUnitInfoVtbl, getUnitInfo) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IUnitInfoVtbl, getProgramListCount) == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IUnitInfoVtbl, getProgramListInfo) == ::core::mem::size_of::<FUnknownVtbl>() + 3 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IUnitInfoVtbl, getProgramName) == ::core::mem::size_of::<FUnknownVtbl>() + 4 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IUnitInfoVtbl, getProgramInfo) == ::core::mem::size_of::<FUnknownVtbl>() + 5 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IUnitInfoVtbl, hasProgramPitchNames) == ::core::mem::size_of::<FUnknownVtbl>() + 6 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IUnitInfoVtbl, getProgramPitchName) == ::core::mem::size_of::<FUnknownVtbl>() + 7 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IUnitInfoVtbl, getSelectedUnit) == ::core::mem::size_of::<FUnknownVtbl>() + 8 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IUnitInfoVtbl, selectUnit) == ::core::mem::size_of::<FUnknownVtbl>() + 9 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IUnitInfoVtbl, getUnitByBus) == ::core::mem::size_of::<FUnknownVtbl>() + 10 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IUnitInfoVtbl, setUnitProgramData) == ::core::mem::size_of::<FUnknownVtbl>() + 11 * ::core::mem::size_of::<usize>());
+        };
         pub trait IUnitInfoTrait {
             unsafe fn getUnitCount(
                 &self,
@@ -14518,6 +14953,9 @@ pub mod Steinberg {
         pub struct IVst3ToAAXWrapperVtbl {
             pub base: FUnknownVtbl,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IVst3ToAAXWrapperVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait IVst3ToAAXWrapperTrait {
         }
         impl<P> IVst3ToAAXWrapperTrait for P
@@ -14586,6 +15024,9 @@ pub mod Steinberg {
         pub struct IVst3ToAUWrapperVtbl {
             pub base: FUnknownVtbl,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IVst3ToAUWrapperVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait IVst3ToAUWrapperTrait {
         }
         impl<P> IVst3ToAUWrapperTrait for P
@@ -14654,6 +15095,9 @@ pub mod Steinberg {
         pub struct IVst3ToVst2WrapperVtbl {
             pub base: FUnknownVtbl,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IVst3ToVst2WrapperVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait IVst3ToVst2WrapperTrait {
         }
         impl<P> IVst3ToVst2WrapperTrait for P
@@ -14732,6 +15176,11 @@ pub mod Steinberg {
                 memberEndChannel: int32,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IVst3WrapperMPESupportVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 2 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IVst3WrapperMPESupportVtbl, enableMPEInputProcessing) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IVst3WrapperMPESupportVtbl, setMPEInputDeviceSettings) == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+        };
         pub trait IVst3WrapperMPESupportTrait {
             unsafe fn enableMPEInputProcessing(
                 &self,
@@ -14875,6 +15324,10 @@ pub mod Steinberg {
                 stream: *mut IBStream,
             ) -> tresult,
         }
+        const _: () = {
+            assert!(::core::mem::size_of::<IXmlRepresentationControllerVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+            assert!(::core::mem::offset_of!(IXmlRepresentationControllerVtbl, getXmlRepresentationStream) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+        };
         pub trait IXmlRepresentationControllerTrait {
             unsafe fn getXmlRepresentationStream(
                 &self,
@@ -15811,6 +16264,10 @@ pub mod Steinberg {
                     list: *mut IAttributeList,
                 ) -> tresult,
             }
+            const _: () = {
+                assert!(::core::mem::size_of::<IInfoListenerVtbl>() == ::core::mem::size_of::<FUnknownVtbl>() + 1 * ::core::mem::size_of::<usize>());
+                assert!(::core::mem::offset_of!(IInfoListenerVtbl, setChannelContextInfos) == ::core::mem::size_of::<FUnknownVtbl>() + 0 * ::core::mem::size_of::<usize>());
+            };
             pub trait IInfoListenerTrait {
                 unsafe fn setChannelContextInfos(
                     &self,
