@@ -69,7 +69,7 @@ fn a_cxx_object_is_called_through_the_generated_vtables() {
         let mut class_id: TUID = [0; 16];
         assert_eq!(component.getControllerClassId(&mut class_id), kResultOk);
         let expected: Vec<u8> = (0..16).map(|i| 0xA0 + i).collect();
-        assert_eq!(class_id.map(|c| c as u8).to_vec(), expected);
+        assert_eq!(class_id.map(|c| c.to_ne_bytes()[0]).to_vec(), expected);
 
         assert_eq!(component.setIoMode(0), kResultOk);
         assert_eq!(component.getBusCount(kAudio as _, kInput as _), 2);
