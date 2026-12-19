@@ -607,17 +607,18 @@ impl Parser {
         };
 
         // `const FIDString kPlatformString = kPlatformStringWin;`
-        if let [name] = initializer.as_slice() {
-            if name.chars().all(|c| c.is_alphanumeric() || c == '_')
-                && !name.starts_with(char::is_numeric)
-            {
-                return Ok(Some(Value::Other(name.to_string())));
-            }
+        if let [name] = initializer.as_slice()
+            && name.chars().all(|c| c.is_alphanumeric() || c == '_')
+            && !name.starts_with(char::is_numeric)
+        {
+            return Ok(Some(Value::Other(name.to_string())));
         }
 
         // `const char16 kEmptyString16[] = { 0 };`
-        if type_.canonical_type().kind() == TypeKind::ConstantArray {
-            if let [open, items @ .., close] = initializer.as_slice() {
+        if type_.canonical_type().kind() == TypeKind::ConstantArray
+            && let [open, items @ .., close] = initializer.as_slice()
+        {
+            {
                 let elements: Vec<&&str> = items.iter().filter(|t| **t != ",").collect();
                 let is_integer = |t: &str| t.chars().next().is_some_and(|c| c.is_ascii_digit());
                 if *open == "{" && *close == "}" && !elements.is_empty() {

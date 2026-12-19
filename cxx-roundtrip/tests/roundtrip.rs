@@ -8,8 +8,8 @@ use std::ffi::{CStr, c_char, c_int, c_void};
 use std::ptr;
 use std::sync::Mutex;
 
-use tutti_vst3_sys::Steinberg::Vst::BusInfo_::BusFlags_::kDefaultActive;
 use tutti_vst3_sys::Steinberg::Vst::BusDirections_::{kInput, kOutput};
+use tutti_vst3_sys::Steinberg::Vst::BusInfo_::BusFlags_::kDefaultActive;
 use tutti_vst3_sys::Steinberg::Vst::BusTypes_::{kAux, kMain};
 use tutti_vst3_sys::Steinberg::Vst::MediaTypes_::kAudio;
 use tutti_vst3_sys::Steinberg::Vst::{
@@ -18,8 +18,8 @@ use tutti_vst3_sys::Steinberg::Vst::{
     ParamID, ParamValue, String128,
 };
 use tutti_vst3_sys::Steinberg::{
-    FUnknown, IPlugFrame, IPlugFrameTrait, IPlugView, IPluginBase, IPluginBaseTrait, TUID, ViewRect,
-    int32, kInvalidArgument, kResultOk, tresult,
+    FUnknown, IPlugFrame, IPlugFrameTrait, IPlugView, IPluginBase, IPluginBaseTrait, TUID,
+    ViewRect, int32, kInvalidArgument, kResultOk, tresult,
 };
 use tutti_vst3_sys::{Class, ComPtr, ComWrapper};
 
@@ -87,7 +87,10 @@ fn a_cxx_object_is_called_through_the_generated_vtables() {
         assert_eq!(info.channelCount, 6);
         assert_eq!(name_of(&info.name), utf16("Main \u{e9}\u{4e2d}"));
         assert_eq!(info.busType, kAux as _);
-        assert_eq!(info.flags, kDefaultActive as u32);
+        // `BusFlags` is `c_uint` on unix and `c_int` on Windows.
+        #[allow(clippy::unnecessary_cast)]
+        let default_active = kDefaultActive as u32;
+        assert_eq!(info.flags, default_active);
         assert_eq!(
             component.getBusInfo(kAudio as _, kInput as _, 0, &mut info),
             kResultOk
@@ -99,7 +102,10 @@ fn a_cxx_object_is_called_through_the_generated_vtables() {
             kInvalidArgument
         );
 
-        assert_eq!(component.activateBus(kAudio as _, kOutput as _, 0, 1), kResultOk);
+        assert_eq!(
+            component.activateBus(kAudio as _, kOutput as _, 0, 1),
+            kResultOk
+        );
         assert_eq!(component.setActive(1), kResultOk);
         assert_eq!(base.terminate(), kResultOk);
     }
@@ -137,7 +143,10 @@ fn a_second_interface_and_a_struct_by_value() {
     controller.set_index(77);
     // SAFETY: `learn` is a live `IMidiLearn2`.
     unsafe {
-        assert_eq!(learn.onLiveMidi2ControllerInput(3, 9, controller), kResultOk);
+        assert_eq!(
+            learn.onLiveMidi2ControllerInput(3, 9, controller),
+            kResultOk
+        );
         assert_eq!(learn.onLiveMidi1ControllerInput(4, 10, 74), kResultOk);
     }
     assert_eq!(

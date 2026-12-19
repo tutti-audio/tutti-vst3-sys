@@ -127,6 +127,56 @@
 //!   come on the audio thread and then drops the value there: a host object that must not die on
 //!   that thread is kept alive by a reference the host holds. The counts `addRef` and `release`
 //!   answer are approximate under contention, as COM allows.
+//! - **Not `Send` or `Sync`.** A [`ComPtr`] and a [`ComRef`] are neither: the object behind a
+//!   pointer of an interface need not allow its methods on every thread, and the type cannot know.
+//!   A [`ComWrapper`] is `Send` and `Sync` only for a class that is both. Each of these fails to
+//!   compile:
+//!
+//!   ```compile_fail,E0277
+//!   fn is_send<T: Send>() {}
+//!   is_send::<tutti_vst3_sys::ComPtr<tutti_vst3_sys::Steinberg::FUnknown>>();
+//!   ```
+//!
+//!   ```compile_fail,E0277
+//!   fn is_sync<T: Sync>() {}
+//!   is_sync::<tutti_vst3_sys::ComPtr<tutti_vst3_sys::Steinberg::FUnknown>>();
+//!   ```
+//!
+//!   ```compile_fail,E0277
+//!   fn is_send<T: Send>() {}
+//!   is_send::<tutti_vst3_sys::ComRef<'static, tutti_vst3_sys::Steinberg::FUnknown>>();
+//!   ```
+//!
+//!   ```compile_fail,E0277
+//!   fn is_sync<T: Sync>() {}
+//!   is_sync::<tutti_vst3_sys::ComRef<'static, tutti_vst3_sys::Steinberg::FUnknown>>();
+//!   ```
+//!
+//!   ```compile_fail,E0277
+//!   use std::cell::Cell;
+//!   use tutti_vst3_sys::{Class, ComWrapper, Steinberg::Vst::IHostApplication};
+//!
+//!   struct NotSend(Cell<u32>);
+//!   impl Class for NotSend {
+//!       type Interfaces = (IHostApplication,);
+//!   }
+//!   fn is_send<T: Send>() {}
+//!   is_send::<ComWrapper<NotSend>>();
+//!   ```
+//!
+//!   The same checks pass for a class that is `Send + Sync`, so the failures above are the
+//!   thread bounds and nothing else:
+//!
+//!   ```
+//!   use tutti_vst3_sys::{Class, ComWrapper, Steinberg::Vst::IHostApplication};
+//!
+//!   struct Plain(std::sync::atomic::AtomicU32);
+//!   impl Class for Plain {
+//!       type Interfaces = (IHostApplication,);
+//!   }
+//!   fn is_send_sync<T: Send + Sync>() {}
+//!   is_send_sync::<ComWrapper<Plain>>();
+//!   ```
 //! - **Panics.** A panic in a method of the class unwinds out of an `extern "system"` function
 //!   and aborts the process. A class that must not abort catches it itself.
 

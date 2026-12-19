@@ -354,3 +354,123 @@ fn a_wrapper_is_send_and_sync_when_its_class_is() {
     fn is_send_sync<T: Send + Sync>() {}
     is_send_sync::<ComWrapper<Host>>();
 }
+
+/// A class with state that every one of its interfaces reaches.
+#[derive(Default)]
+struct Shared {
+    value: AtomicUsize,
+}
+
+impl Class for Shared {
+    type Interfaces = (IHostApplication, IComponentHandler, IPlugFrame);
+}
+
+impl IHostApplicationTrait for Shared {
+    unsafe fn getName(&self, _name: *mut String128) -> tresult {
+        self.value.load(Ordering::SeqCst) as tresult
+    }
+    unsafe fn createInstance(
+        &self,
+        _cid: *mut TUID,
+        _iid: *mut TUID,
+        _obj: *mut *mut c_void,
+    ) -> tresult {
+        kNotImplemented
+    }
+}
+
+impl IComponentHandlerTrait for Shared {
+    unsafe fn beginEdit(&self, id: ParamID) -> tresult {
+        self.value.store(id as usize, Ordering::SeqCst);
+        kResultOk
+    }
+    unsafe fn performEdit(&self, _id: ParamID, _value: ParamValue) -> tresult {
+        kResultOk
+    }
+    unsafe fn endEdit(&self, _id: ParamID) -> tresult {
+        kResultOk
+    }
+    unsafe fn restartComponent(&self, _flags: int32) -> tresult {
+        self.value.load(Ordering::SeqCst) as tresult
+    }
+}
+
+impl IPlugFrameTrait for Shared {
+    unsafe fn resizeView(&self, _view: *mut IPlugView, size: *mut ViewRect) -> tresult {
+        // SAFETY: the caller passes a live `ViewRect`.
+        let right = unsafe { (*size).right };
+        self.value.swap(right as usize, Ordering::SeqCst) as tresult
+    }
+}
+
+/// Each interface's pointer is shifted by its header's place in the object: a call through the
+/// second or third interface still reaches the one value of the class.
+#[test]
+fn the_state_of_the_class_is_read_through_a_non_first_interface() {
+    let object = ComWrapper::new(Shared::default());
+    let app = object.to_com_ptr::<IHostApplication>().unwrap();
+    let handler = object.to_com_ptr::<IComponentHandler>().unwrap();
+    let frame = object.to_com_ptr::<IPlugFrame>().unwrap();
+
+    // SAFETY: each pointer is a live object of its interface; `rect` is valid for the call.
+    unsafe {
+        // Written through the second interface, read through the third's and the first's.
+        assert_eq!(handler.beginEdit(77), kResultOk);
+        let mut rect = ViewRect {
+            left: 0,
+            top: 0,
+            right: 91,
+            bottom: 0,
+        };
+        assert_eq!(frame.resizeView(ptr::null_mut(), &mut rect), 77);
+        assert_eq!(app.getName(ptr::null_mut()), 91);
+        assert_eq!(handler.restartComponent(0), 91);
+    }
+}
+
+/// Reference counting and `queryInterface` from many threads at once leave the count where it
+/// began, and the object alive until the last reference goes. No timing: each thread does a fixed
+/// amount of work and the threads are joined.
+#[test]
+fn concurrent_add_ref_release_and_query_interface_balance() {
+    const THREADS: usize = 8;
+    const ROUNDS: usize = 2_000;
+
+    let drops = Arc::new(AtomicUsize::new(0));
+    let object = ComWrapper::new(Host {
+        _drops: Drops(drops.clone()),
+    });
+    let app = object.to_com_ptr::<IHostApplication>().unwrap();
+    let count = object.ref_count();
+
+    std::thread::scope(|scope| {
+        for _ in 0..THREADS {
+            scope.spawn(|| {
+                // The wrapper is `Sync`; the pointers are made on this thread.
+                let app = object.to_com_ptr::<IHostApplication>().unwrap();
+                let unknown = app.as_ptr() as *mut FUnknown;
+                for _ in 0..ROUNDS {
+                    // `queryInterface` takes a reference for the pointer it answers.
+                    let handler = app.cast::<IComponentHandler>().unwrap();
+                    let frame = handler.cast::<IPlugFrame>().unwrap();
+                    assert!(app.cast::<IComponent>().is_none());
+                    // SAFETY: `unknown` is live for the scope; each `addRef` is released.
+                    unsafe {
+                        (vtbl(unknown).addRef)(unknown);
+                        (vtbl(unknown).release)(unknown);
+                    }
+                    let again = frame.clone();
+                    drop(again);
+                    drop(frame);
+                    drop(handler);
+                }
+            });
+        }
+    });
+
+    assert_eq!(object.ref_count(), count);
+    assert_eq!(drops.load(Ordering::SeqCst), 0);
+    drop(app);
+    drop(object);
+    assert_eq!(drops.load(Ordering::SeqCst), 1);
+}

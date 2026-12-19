@@ -40,6 +40,33 @@ layouts. Anything else that differs is an error of the generator.
 C++ bit-fields (`Midi2Controller`) are one field of bytes with `const fn` getters and setters.
 Records that `#pragma pack` lowers the alignment of (32-bit Windows only) are refused.
 
+## What the generator leaves out, and what it refuses
+
+Left out, each with its reason in the generated file's header comment: the SDK's own test
+interfaces (`test/itest.h`, `vst/ivsttestplugprovider.h`: not applicable to a host or a plugin),
+C++ helper classes and templates (`FUID`, `FUnknownPtr`, `ConstStringTable`, ...: not an ABI, no
+bearing on a vtable) and the pack-pragma headers (32-bit Windows only).
+
+Translated: every constant, including the string constants (`kPlatformString` per OS,
+`kEmptyString*`, `kInfiniteSymbol`, the `FIDString` tables) and the `#define` string macros
+(`kVstAudioEffectClass`, `kVstComponentControllerClass`, `kPluginCompatibilityClass`, ...).
+
+Refused with an error that names the item: a constant it cannot translate that is not on the
+skip list, a virtual method that is overloaded (MSVC orders overloads differently from the
+Itanium ABI, so one vtable layout cannot serve both), a bit-field that is not an unsigned integer
+or does not start on a byte, a packed record, a parameter that would shadow a name the generated
+shims use, a difference between targets that is not a value, a type or a layout, a libclang of
+another major version than 22, and a big-endian host.
+
+## Tests
+
+The bindings are tested against the C++ compiler as well as against the headers' text:
+`cxx-roundtrip/` (never published) compiles C++ objects against the same headers with the
+platform's compiler (gcc, Apple clang, MSVC) and calls them through the generated vtables, then
+has C++ call Rust host objects through virtual calls (a second interface, `FUnknown` identity, a
+bit-field struct by value, `char16` strings, out-parameters) and compares the result codes and
+enum types with the compiler's.
+
 ## Licence
 
 This repository is MIT OR Apache-2.0. The generator and the COM support types started as a copy

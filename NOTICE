@@ -15,7 +15,7 @@ for what is named below.
 
        generator/src/clang.rs
        generator/src/parse.rs
-       generator/src/model.rs   (from com-scrape's parse.rs)
+       generator/src/model.rs
        generator/src/print.rs
        crates/tutti-vst3-sys/src/com/mod.rs
        crates/tutti-vst3-sys/src/com/ptr.rs

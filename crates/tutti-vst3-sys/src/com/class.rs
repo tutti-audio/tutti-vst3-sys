@@ -301,7 +301,7 @@ impl<C: Class> ComWrapper<C> {
     /// the value on the thread it is called on. A class with state that only one thread may touch
     /// (a `Cell`, a `RefCell`, a main-thread-only handle) is refused:
     ///
-    /// ```compile_fail
+    /// ```compile_fail,E0277
     /// use std::cell::Cell;
     /// use tutti_vst3_sys::{Class, ComWrapper, Steinberg::Vst::IHostApplication};
     ///

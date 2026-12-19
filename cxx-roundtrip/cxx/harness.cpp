@@ -8,10 +8,12 @@
 #include <cstdint>
 #include <cstring>
 #include <string>
+#include <type_traits>
 
 #include "pluginterfaces/base/funknown.h"
 #include "pluginterfaces/base/ipluginbase.h"
 #include "pluginterfaces/gui/iplugview.h"
+#include "pluginterfaces/vst/ivstaudioprocessor.h"
 #include "pluginterfaces/vst/ivstcomponent.h"
 #include "pluginterfaces/vst/ivsteditcontroller.h"
 #include "pluginterfaces/vst/ivsthostapplication.h"
@@ -253,4 +255,43 @@ EXPORT int cxx_call_host (FUnknown* host, int* component_handler_edits)
 
 	handler->release ();
 	return 0;
+}
+
+// ---------------------------------------------------------------------------------------------
+// What the compiler gives the headers' constants and enums on this OS.
+
+// The result codes, in the order of funknown.h: ok, false, no interface, invalid argument, not
+// implemented, internal error, not initialized, out of memory.
+EXPORT void cxx_tresults (int32* out)
+{
+	out[0] = kResultOk;
+	out[1] = kResultFalse;
+	out[2] = kNoInterface;
+	out[3] = kInvalidArgument;
+	out[4] = kNotImplemented;
+	out[5] = kInternalError;
+	out[6] = kNotInitialized;
+	out[7] = kOutOfMemory;
+}
+
+template <class E>
+void describe (int* out, int index)
+{
+	out[2 * index] = static_cast<int> (sizeof (typename std::underlying_type<E>::type));
+	out[2 * index + 1] = std::is_signed<typename std::underlying_type<E>::type>::value ? 1 : 0;
+}
+
+// The size in bytes and the signedness of the type under each of these enums, in this order:
+// MediaTypes, BusDirections, BusTypes, IoModes, ComponentFlags, ProcessModes, RestartFlags,
+// ParameterInfo::ParameterFlags.
+EXPORT void cxx_enums (int* out)
+{
+	describe<Vst::MediaTypes> (out, 0);
+	describe<Vst::BusDirections> (out, 1);
+	describe<Vst::BusTypes> (out, 2);
+	describe<Vst::IoModes> (out, 3);
+	describe<Vst::ComponentFlags> (out, 4);
+	describe<Vst::ProcessModes> (out, 5);
+	describe<Vst::RestartFlags> (out, 6);
+	describe<Vst::ParameterInfo::ParameterFlags> (out, 7);
 }
