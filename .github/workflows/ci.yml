@@ -1,0 +1,102 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  fmt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show
+      - run: cargo fmt --all --check
+
+  # Build, lints and tests on each OS: the crate's layout assertions are compiled for that OS's
+  # target, so building it there is the test of the layouts.
+  check:
+    name: check (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - run: rustup show
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: nextest@0.9.145
+      - run: cargo build --workspace --all-targets --locked
+      - run: cargo clippy --workspace --all-targets --locked
+      - run: cargo nextest run --workspace --locked
+      - run: cargo test --workspace --doc --locked
+
+  # The docs, and the layout assertions of the targets that are not run here.
+  docs-and-targets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show
+      - run: cargo doc --workspace --no-deps --locked
+        env:
+          RUSTDOCFLAGS: -D warnings
+      - run: cargo clippy -p tutti-vst3-sys --all-targets --locked --target aarch64-apple-darwin
+      - run: cargo clippy -p tutti-vst3-sys --all-targets --locked --target x86_64-pc-windows-msvc
+
+  # The committed bindings are what the generator writes from the vendored headers.
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - run: rustup show
+      # The bindings are generated with libclang 22.
+      - name: Install libclang
+        run: |
+          wget -q https://apt.llvm.org/llvm.sh
+          chmod +x llvm.sh
+          sudo ./llvm.sh 22
+          sudo apt-get install -y libclang-22-dev
+      - name: Regenerate the bindings
+        run: cargo run -p tutti-vst3-sys-generator --locked -- vendor/vst3_pluginterfaces crates/tutti-vst3-sys/src/bindings.rs
+        env:
+          LIBCLANG_PATH: /usr/lib/llvm-22/lib
+      - run: git diff --exit-code
+
+  # Licences, advisories, bans and sources of the dependency tree, from deny.toml.
+  deny:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check
+
+  # The one job a branch rule requires: it fails when any job above did not succeed.
+  result:
+    name: CI result
+    if: always()
+    needs: [fmt, check, docs-and-targets, generate, deny]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          test "${{ needs.fmt.result }}" = success
+          test "${{ needs.check.result }}" = success
+          test "${{ needs.docs-and-targets.result }}" = success
+          test "${{ needs.generate.result }}" = success
+          test "${{ needs.deny.result }}" = success
