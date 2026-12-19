@@ -1,0 +1,17 @@
+tutti-vst3-sys
+
+The generator (`generator/`) and the COM support types (`crates/tutti-vst3-sys/src/com/`,
+`src/support.rs`) are adapted from `com-scrape` and `com-scrape-types` of the `vst3-rs`
+repository (https://github.com/coupler-rs/vst3-rs) and from its published `vst3` 0.3.0 crate.
+
+    Copyright (c) Micah Johnston <micahrjohnston@gmail.com> and the vst3-rs contributors
+    Licensed under MIT OR Apache-2.0
+
+The licence texts of that repository are the ones in `LICENSE-MIT` and `LICENSE-APACHE`
+here (the Apache text is unchanged; the MIT text names no copyright holder upstream). Each
+adapted file carries this notice in its header.
+
+The generated bindings (`crates/tutti-vst3-sys/src/bindings.rs`) describe the VST 3 interface
+headers, which are MIT-licensed by Steinberg Media Technologies GmbH
+(`vendor/vst3_pluginterfaces/LICENSE.txt`). VST is a trademark of Steinberg Media
+Technologies GmbH.

@@ -1,0 +1,33 @@
+# cargo-deny: what the workspace's dependency tree may hold. CI runs `cargo deny check`.
+
+[graph]
+all-features = true
+
+[advisories]
+# A yanked or unmaintained crate in the tree is an advisory like a vulnerability.
+yanked = "deny"
+unmaintained = "workspace"
+
+[licenses]
+# The crates are MIT OR Apache-2.0; their dependencies' licences are permissive ones that
+# combine with them. The published crate has no dependencies: these are the generator's
+# (clang-sys, glob, libc, libloading).
+allow = [
+    "MIT",
+    "Apache-2.0",
+    # libloading, which opens libclang.
+    "ISC",
+]
+confidence-threshold = 0.9
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# A path dependency of the same repository has no version to pin.
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

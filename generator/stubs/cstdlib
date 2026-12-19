@@ -1,0 +1,13 @@
+// Stand-in for <cstdlib>.
+#pragma once
+#include <cstddef>
+extern "C" {
+void* malloc (size_t);
+void free (void*);
+long long strtoll (const char*, char**, int);
+}
+namespace std {
+using ::malloc;
+using ::free;
+using ::strtoll;
+}
