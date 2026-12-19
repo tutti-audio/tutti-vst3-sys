@@ -1,0 +1,14 @@
+[package]
+name = "tutti-vst3-sys"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Raw, unsafe Rust bindings to the VST3 interfaces (SDK 3.8.0), generated from Steinberg's pluginterfaces headers"
+license.workspace = true
+repository.workspace = true
+keywords = ["vst3", "audio", "plugin", "ffi", "bindings"]
+categories = ["multimedia::audio", "external-ffi-bindings"]
+readme = "../../README.md"
+
+[lints]
+workspace = true
