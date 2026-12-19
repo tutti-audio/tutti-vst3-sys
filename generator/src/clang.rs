@@ -83,7 +83,7 @@ impl TranslationUnit {
                 args_ptrs.len() as c_int,
                 sources.as_mut_ptr(),
                 sources.len() as u32,
-                CXTranslationUnit_None,
+                CXTranslationUnit_DetailedPreprocessingRecord,
                 unit.as_mut_ptr(),
             );
             let unit = unit.assume_init();
@@ -144,6 +144,7 @@ pub enum CursorKind {
     FieldDecl,
     CxxMethod,
     CxxBaseSpecifier,
+    MacroDefinition,
     Other,
 }
 
@@ -175,6 +176,7 @@ impl<'a> Cursor<'a> {
             CXCursor_FieldDecl => CursorKind::FieldDecl,
             CXCursor_CXXMethod => CursorKind::CxxMethod,
             CXCursor_CXXBaseSpecifier => CursorKind::CxxBaseSpecifier,
+            CXCursor_MacroDefinition => CursorKind::MacroDefinition,
             _ => CursorKind::Other,
         }
     }
@@ -329,6 +331,10 @@ impl<'a> Cursor<'a> {
     pub fn field_offset_bits(&self) -> Option<usize> {
         let offset = unsafe { clang_Cursor_getOffsetOfField(self.cursor) };
         usize::try_from(offset).ok()
+    }
+
+    pub fn is_macro_function_like(&self) -> bool {
+        unsafe { clang_Cursor_isMacroFunctionLike(self.cursor) != 0 }
     }
 
     pub fn is_virtual(&self) -> bool {
@@ -822,5 +828,15 @@ impl<'a> Token<'a> {
 
     pub fn spelling(&self) -> StringRef<'a> {
         unsafe { StringRef::from_raw(clang_getTokenSpelling(self.unit, self.token)) }
+    }
+}
+
+/// The version string of the loaded libclang, as `clang version 22.1.8`.
+pub fn clang_version() -> String {
+    // SAFETY: libclang is loaded; the string is disposed by `StringRef`.
+    unsafe {
+        StringRef::from_raw(clang_getClangVersion())
+            .to_string_lossy()
+            .into_owned()
     }
 }

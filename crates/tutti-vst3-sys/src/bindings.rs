@@ -9,9 +9,26 @@
 //   arm64-apple-darwin (aarch64 macos)
 //   x86_64-pc-windows-msvc (x86_64 windows)
 //   aarch64-pc-windows-msvc (aarch64 windows)
+//
+// Generated with libclang 22.
+//
+// Left out on purpose (each is `not applicable` or a C++ implementation detail):
+//   header base/funknownimpl.h: C++ smart-pointer templates over FUnknown: not an ABI
+//   header base/ustring.h: C++ string helper classes with inline code: not an ABI
+//   header test/itest.h: interfaces of the SDK's own test framework: not applicable to a host or plugin
+//   header vst/ivsttestplugprovider.h: the SDK's test-plugin provider: not applicable to a host or plugin
+//   header base/falignpush.h: pack pragmas, applied only on 32-bit Windows, which is not a target
+//   header base/falignpop.h: pack pragmas, applied only on 32-bit Windows, which is not a target
+//   header vst/vstpshpack4.h: pack pragmas, applied only on 32-bit Windows, which is not a target
+//   constant *::iid: the `FUID` object of an interface class, defined in a .cpp: the id is the constant `X_iid`
+//   type Steinberg::SKI::Detail::Adopt: a C++ helper class, not an ABI
+//   type Steinberg::ConstStringTable: a C++ helper class, not an ABI
+//   type Steinberg::FUID: a C++ helper class, not an ABI
+//   type Steinberg::FReleaser: a C++ helper class, not an ABI
+//   type Steinberg::LARGE_INT: a C++ helper class, not an ABI
 
-#[cfg(not(any(all(target_arch = "x86_64", target_os = "linux"), all(target_arch = "aarch64", target_os = "linux"), all(target_arch = "x86_64", target_os = "macos"), all(target_arch = "aarch64", target_os = "macos"), all(target_arch = "x86_64", target_os = "windows"), all(target_arch = "aarch64", target_os = "windows"))))]
-compile_error!("tutti-vst3-sys supports x86_64 and aarch64 on Linux, macOS and Windows only: its struct layouts are checked for those");
+#[cfg(not(all(any(all(target_arch = "x86_64", target_os = "linux"), all(target_arch = "aarch64", target_os = "linux"), all(target_arch = "x86_64", target_os = "macos"), all(target_arch = "aarch64", target_os = "macos"), all(target_arch = "x86_64", target_os = "windows"), all(target_arch = "aarch64", target_os = "windows")), any(not(target_os = "windows"), target_env = "msvc"))))]
+compile_error!("tutti-vst3-sys supports x86_64 and aarch64 on Linux, macOS and Windows (MSVC) only: its struct layouts are checked for those");
 #[repr(C)]
 #[derive(Copy, Clone)]
 pub struct wl_display {
@@ -32,6 +49,76 @@ pub struct xdg_surface {
 pub struct xdg_toplevel {
     _private: [u8; 0],
 }
+pub const ATTR_CATEGORY: *const ::core::ffi::c_char = b"category\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_CLASSID: *const ::core::ffi::c_char = b"classID\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_ENDPOINT: *const ::core::ffi::c_char = b"endPoint\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_FLAGS: *const ::core::ffi::c_char = b"flags\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_FUNCTION: *const ::core::ffi::c_char = b"function\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_HOST: *const ::core::ffi::c_char = b"host\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_INDEX: *const ::core::ffi::c_char = b"index\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_LEDSTYLE: *const ::core::ffi::c_char = b"ledStyle\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_LENGTH: *const ::core::ffi::c_char = b"length\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_LINKEDTO: *const ::core::ffi::c_char = b"linkedTo\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_NAME: *const ::core::ffi::c_char = b"name\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_ORDER: *const ::core::ffi::c_char = b"order\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_PAGE: *const ::core::ffi::c_char = b"page\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_PARAMID: *const ::core::ffi::c_char = b"parameterID\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_STARTPOINT: *const ::core::ffi::c_char = b"startPoint\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_STYLE: *const ::core::ffi::c_char = b"style\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_SWITCHSTYLE: *const ::core::ffi::c_char = b"switchStyle\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_TEMPLATE: *const ::core::ffi::c_char = b"template\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_TURNSPERFULLRANGE: *const ::core::ffi::c_char = b"turnsPerFullRange\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_TYPE: *const ::core::ffi::c_char = b"type\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_UNITID: *const ::core::ffi::c_char = b"unitID\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_VARIABLES: *const ::core::ffi::c_char = b"variables\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_VENDOR: *const ::core::ffi::c_char = b"vendor\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ATTR_VERSION: *const ::core::ffi::c_char = b"version\0".as_ptr() as *const ::core::ffi::c_char;
+pub const CELLGROUPTEMPLATE_TAG: *const ::core::ffi::c_char = b"cellGroupTemplate\0".as_ptr() as *const ::core::ffi::c_char;
+pub const CELLGROUP_TAG: *const ::core::ffi::c_char = b"cellGroup\0".as_ptr() as *const ::core::ffi::c_char;
+pub const CELL_TAG: *const ::core::ffi::c_char = b"cell\0".as_ptr() as *const ::core::ffi::c_char;
+pub const COMMENT_TAG: *const ::core::ffi::c_char = b"comment\0".as_ptr() as *const ::core::ffi::c_char;
+pub const CURVETEMPLATE_TAG: *const ::core::ffi::c_char = b"curveTemplate\0".as_ptr() as *const ::core::ffi::c_char;
+pub const CURVE_TAG: *const ::core::ffi::c_char = b"curve\0".as_ptr() as *const ::core::ffi::c_char;
+pub const DATE_TAG: *const ::core::ffi::c_char = b"date\0".as_ptr() as *const ::core::ffi::c_char;
+#[cfg(target_os = "linux")]
+pub const ENDLINE_A: *const ::core::ffi::c_char = b"\n\0".as_ptr() as *const ::core::ffi::c_char;
+#[cfg(target_os = "macos")]
+pub const ENDLINE_A: *const ::core::ffi::c_char = b"\r\0".as_ptr() as *const ::core::ffi::c_char;
+#[cfg(target_os = "windows")]
+pub const ENDLINE_A: *const ::core::ffi::c_char = b"\r\n\0".as_ptr() as *const ::core::ffi::c_char;
+#[cfg(not(target_os = "windows"))]
+pub const FORMAT_INT64A: *const ::core::ffi::c_char = b"lld\0".as_ptr() as *const ::core::ffi::c_char;
+#[cfg(target_os = "windows")]
+pub const FORMAT_INT64A: *const ::core::ffi::c_char = b"I64d\0".as_ptr() as *const ::core::ffi::c_char;
+#[cfg(not(target_os = "windows"))]
+pub const FORMAT_UINT64A: *const ::core::ffi::c_char = b"llu\0".as_ptr() as *const ::core::ffi::c_char;
+#[cfg(target_os = "windows")]
+pub const FORMAT_UINT64A: *const ::core::ffi::c_char = b"I64u\0".as_ptr() as *const ::core::ffi::c_char;
+pub const GENERIC: *const ::core::ffi::c_char = b"Generic\0".as_ptr() as *const ::core::ffi::c_char;
+pub const GENERIC_12_CELLS: *const ::core::ffi::c_char = b"Generic 12 Cells\0".as_ptr() as *const ::core::ffi::c_char;
+pub const GENERIC_24_CELLS: *const ::core::ffi::c_char = b"Generic 24 Cells\0".as_ptr() as *const ::core::ffi::c_char;
+pub const GENERIC_4_CELLS: *const ::core::ffi::c_char = b"Generic 4 Cells\0".as_ptr() as *const ::core::ffi::c_char;
+pub const GENERIC_8_CELLS: *const ::core::ffi::c_char = b"Generic 8 Cells\0".as_ptr() as *const ::core::ffi::c_char;
+pub const GENERIC_N_CELLS: *const ::core::ffi::c_char = b"Generic %d Cells\0".as_ptr() as *const ::core::ffi::c_char;
+pub const LAYER_TAG: *const ::core::ffi::c_char = b"layer\0".as_ptr() as *const ::core::ffi::c_char;
+pub const NAME_TAG: *const ::core::ffi::c_char = b"name\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ORIGINATOR_TAG: *const ::core::ffi::c_char = b"originator\0".as_ptr() as *const ::core::ffi::c_char;
+pub const PAGETEMPLATE_TAG: *const ::core::ffi::c_char = b"pageTemplate\0".as_ptr() as *const ::core::ffi::c_char;
+pub const PAGE_TAG: *const ::core::ffi::c_char = b"page\0".as_ptr() as *const ::core::ffi::c_char;
+pub const PLUGIN_TAG: *const ::core::ffi::c_char = b"plugin\0".as_ptr() as *const ::core::ffi::c_char;
+pub const QUICK_CONTROL_8_CELLS: *const ::core::ffi::c_char = b"Quick Controls 8 Cells\0".as_ptr() as *const ::core::ffi::c_char;
+pub const REPRESENTATION_TAG: *const ::core::ffi::c_char = b"representation\0".as_ptr() as *const ::core::ffi::c_char;
+pub const ROOTXML_TAG: *const ::core::ffi::c_char = b"vstXML\0".as_ptr() as *const ::core::ffi::c_char;
+pub const SEGMENTLIST_TAG: *const ::core::ffi::c_char = b"segmentList\0".as_ptr() as *const ::core::ffi::c_char;
+pub const SEGMENT_TAG: *const ::core::ffi::c_char = b"segment\0".as_ptr() as *const ::core::ffi::c_char;
+pub const TITLEDISPLAY_TAG: *const ::core::ffi::c_char = b"titleDisplay\0".as_ptr() as *const ::core::ffi::c_char;
+pub const VALUEDISPLAY_TAG: *const ::core::ffi::c_char = b"valueDisplay\0".as_ptr() as *const ::core::ffi::c_char;
+pub const VALUELIST_TAG: *const ::core::ffi::c_char = b"valueList\0".as_ptr() as *const ::core::ffi::c_char;
+pub const VALUE_TAG: *const ::core::ffi::c_char = b"value\0".as_ptr() as *const ::core::ffi::c_char;
+pub const kPluginCompatibilityClass: *const ::core::ffi::c_char = b"Plugin Compatibility Class\0".as_ptr() as *const ::core::ffi::c_char;
+pub const kVstAudioEffectClass: *const ::core::ffi::c_char = b"Audio Module Class\0".as_ptr() as *const ::core::ffi::c_char;
+pub const kVstComponentControllerClass: *const ::core::ffi::c_char = b"Component Controller Class\0".as_ptr() as *const ::core::ffi::c_char;
+pub const kVstVersionString: *const ::core::ffi::c_char = b"VST 3.8.0\0".as_ptr() as *const ::core::ffi::c_char;
 pub mod Steinberg {
     #[allow(unused_imports)]
     use super::*;
@@ -4466,6 +4553,10 @@ pub mod Steinberg {
     pub const IUpdateHandler_iid: TUID = crate::support::uid(0xF5246D56, 0x86544D60, 0xB026AFB5, 0x7B697B37);
     pub const IWaylandFrame_iid: TUID = crate::support::uid(0x809FAEC6, 0x231C4FFA, 0x98ED046C, 0x6E9E2003);
     pub const IWaylandHost_iid: TUID = crate::support::uid(0x5E9582EE, 0x86594652, 0xB213678E, 0x7F1A705E);
+    pub const kEmptyString: [tchar; 1] = [0];
+    pub const kEmptyString16: [char16; 1] = [0];
+    pub const kEmptyString8: [char8; 1] = [0];
+    pub const kInfiniteSymbol: [tchar; 2] = [0x221E, 0];
     #[cfg(not(target_os = "windows"))]
     pub const kInternalError: ::core::ffi::c_int = 4;
     #[cfg(target_os = "windows")]
@@ -4502,6 +4593,12 @@ pub mod Steinberg {
     pub const kOutOfMemory: ::core::ffi::c_int = 6;
     #[cfg(target_os = "windows")]
     pub const kOutOfMemory: ::core::ffi::c_int = -2147024882;
+    #[cfg(target_os = "linux")]
+    pub const kPlatformString: FIDString = kPlatformStringLinux;
+    #[cfg(target_os = "macos")]
+    pub const kPlatformString: FIDString = kPlatformStringMac;
+    #[cfg(target_os = "windows")]
+    pub const kPlatformString: FIDString = kPlatformStringWin;
     pub const kPlatformStringIOS: FIDString = b"IOS\0".as_ptr() as *const ::core::ffi::c_char;
     pub const kPlatformStringLinux: FIDString = b"Linux\0".as_ptr() as *const ::core::ffi::c_char;
     pub const kPlatformStringMac: FIDString = b"MAC\0".as_ptr() as *const ::core::ffi::c_char;
@@ -15846,6 +15943,7 @@ pub mod Steinberg {
             pub const kSwitchKnob: ::core::ffi::c_uint = 2;
             #[cfg(target_os = "windows")]
             pub const kSwitchKnob: ::core::ffi::c_int = 2;
+            pub const layerTypeFIDString: [FIDString; 9] = [b"knob\0".as_ptr() as *const ::core::ffi::c_char, b"pressedKnob\0".as_ptr() as *const ::core::ffi::c_char, b"switchKnob\0".as_ptr() as *const ::core::ffi::c_char, b"switch\0".as_ptr() as *const ::core::ffi::c_char, b"LED\0".as_ptr() as *const ::core::ffi::c_char, b"link\0".as_ptr() as *const ::core::ffi::c_char, b"display\0".as_ptr() as *const ::core::ffi::c_char, b"fader\0".as_ptr() as *const ::core::ffi::c_char, ::core::ptr::null()];
         }
         pub mod MusicalCharacter {
             #[allow(unused_imports)]

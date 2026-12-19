@@ -1,17 +1,38 @@
 tutti-vst3-sys
 
-The generator (`generator/`) and the COM support types (`crates/tutti-vst3-sys/src/com/`,
-`src/support.rs`) are adapted from `com-scrape` and `com-scrape-types` of the `vst3-rs`
-repository (https://github.com/coupler-rs/vst3-rs) and from its published `vst3` 0.3.0 crate.
+Copyright (c) 2025 Po-Hsuan Lai, licensed MIT OR Apache-2.0 (LICENSE-MIT, LICENSE-APACHE), except
+for what is named below.
 
-    Copyright (c) Micah Johnston <micahrjohnston@gmail.com> and the vst3-rs contributors
-    Licensed under MIT OR Apache-2.0
+1. Code adapted from vst3-rs
 
-The licence texts of that repository are the ones in `LICENSE-MIT` and `LICENSE-APACHE`
-here (the Apache text is unchanged; the MIT text names no copyright holder upstream). Each
-adapted file carries this notice in its header.
+   Parts of this repository are adapted from `com-scrape` and `com-scrape-types` of the vst3-rs
+   repository (https://github.com/coupler-rs/vst3-rs) and from its published `vst3` 0.3.0 crate:
 
-The generated bindings (`crates/tutti-vst3-sys/src/bindings.rs`) describe the VST 3 interface
-headers, which are MIT-licensed by Steinberg Media Technologies GmbH
-(`vendor/vst3_pluginterfaces/LICENSE.txt`). VST is a trademark of Steinberg Media
-Technologies GmbH.
+       Copyright (c) Micah Johnston <micahrjohnston@gmail.com> and the vst3-rs contributors
+       Licensed under MIT OR Apache-2.0
+
+   The files, each of which also names this in its header and says what was changed:
+
+       generator/src/clang.rs
+       generator/src/parse.rs
+       generator/src/model.rs   (from com-scrape's parse.rs)
+       generator/src/print.rs
+       crates/tutti-vst3-sys/src/com/mod.rs
+       crates/tutti-vst3-sys/src/com/ptr.rs
+       crates/tutti-vst3-sys/src/com/class.rs
+       crates/tutti-vst3-sys/src/support.rs
+
+   Every other file is original to this repository. LICENSE-APACHE is the Apache License 2.0 text
+   exactly as vst3-rs ships it. The MIT text of vst3-rs names no copyright holder; LICENSE-MIT
+   here is the MIT text with this repository's holder, and Micah Johnston's notice is the one
+   above.
+
+2. The generated bindings
+
+   crates/tutti-vst3-sys/src/bindings.rs is generated from, and describes, the VST 3 interface
+   headers (https://github.com/steinbergmedia/vst3_pluginterfaces, tag v3.8.0_build_66), which are
+
+       Copyright (c) 2025, Steinberg Media Technologies GmbH
+       Licensed under the MIT License (LICENSE-STEINBERG)
+
+   VST is a trademark of Steinberg Media Technologies GmbH.

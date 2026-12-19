@@ -121,8 +121,12 @@
 //! - **Any thread.** A plugin may call `addRef`, `release` and `queryInterface` on any thread, so
 //!   the reference count is atomic and the last `release` may drop the value on a thread other
 //!   than the one that created it. Methods of the interfaces may also be called from any thread
-//!   the interface's rule allows. [`ComWrapper`] is therefore `Send` and `Sync` only when the
-//!   class is both, and the class is responsible for synchronising its own state.
+//!   the interface's rule allows. [`ComWrapper::new`] therefore requires a class that is
+//!   `Send + Sync + 'static`, and the class synchronises its own state; state for one thread
+//!   only belongs behind a type of the safe layer that checks the thread. The last `release` may
+//!   come on the audio thread and then drops the value there: a host object that must not die on
+//!   that thread is kept alive by a reference the host holds. The counts `addRef` and `release`
+//!   answer are approximate under contention, as COM allows.
 //! - **Panics.** A panic in a method of the class unwinds out of an `extern "system"` function
 //!   and aborts the process. A class that must not abort catches it itself.
 

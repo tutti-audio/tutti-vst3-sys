@@ -12,13 +12,48 @@ use crate::model::Type;
 use crate::model::*;
 
 /// Types the bindings leave out: they use the C++ library or are not part of the interfaces.
-const SKIP_TYPES: [&str; 5] = [
+pub const SKIP_TYPES: [&str; 5] = [
     "Steinberg::SKI::Detail::Adopt",
     "Steinberg::ConstStringTable",
     "Steinberg::FUID",
     "Steinberg::FReleaser",
     "Steinberg::LARGE_INT",
 ];
+
+/// Constants and string macros the bindings leave out on purpose, with the reason. Anything not
+/// translated and not here is an error. An entry starting with `*` matches every name that ends
+/// with the rest. Printed in the header of the generated file.
+pub const SKIP_CONSTANTS: [(&str, &str); 1] = [(
+    "*::iid",
+    "the `FUID` object of an interface class, defined in a .cpp: the id is the constant `X_iid`",
+)];
+
+/// Two virtual methods of one name are overloads. The Itanium ABI orders their slots by
+/// declaration and MSVC orders them differently, so one layout of vtable cannot serve both: an
+/// overload is refused, naming the record and the method.
+fn refuse_overloads(record: &str, methods: &[Method]) -> Result<(), Box<dyn Error>> {
+    let mut seen = HashSet::new();
+    for method in methods {
+        if !seen.insert(method.name.as_str()) {
+            return Err(format!(
+                "{record} overloads the virtual method {}: MSVC and the Itanium ABI order \
+                 overloads differently, so the vtable cannot be one layout",
+                method.name
+            )
+            .into());
+        }
+    }
+    Ok(())
+}
+
+fn is_skipped_constant(name: &str) -> bool {
+    SKIP_CONSTANTS
+        .iter()
+        .any(|(skipped, _)| match skipped.strip_prefix('*') {
+            Some(suffix) => name.ends_with(suffix),
+            None => *skipped == name,
+        })
+}
 
 /// The alignment of a pointer on every supported (64-bit) target.
 const POINTER_ALIGN: usize = 8;
@@ -212,9 +247,32 @@ impl Parser {
                     });
                 }
             }
+            CursorKind::MacroDefinition => {
+                self.visit_macro(namespace, cursor)?;
+            }
             CursorKind::VarDecl => {
                 let type_ = cursor.type_().unwrap();
-                if type_.is_const() {
+                // An array is const when its elements are (libclang reports the qualifier on the
+                // element, not the array).
+                let mut is_const = type_.is_const() || type_.canonical_type().is_const();
+                let mut element = type_.canonical_type();
+                while element.kind() == TypeKind::ConstantArray {
+                    element = element.array_element_type().unwrap().canonical_type();
+                    is_const |= element.is_const();
+                }
+                // libclang answers the qualifier of an array only in its spelling.
+                is_const |= type_.name().to_str().unwrap().starts_with("const ");
+                if !is_const {
+                    let name = self.canonical_name(cursor);
+                    if !is_skipped_constant(&name) {
+                        return Err(format!(
+                            "error at {}: {name} is a variable, not a constant; add it to \
+                             SKIP_CONSTANTS with the reason",
+                            cursor.location()
+                        )
+                        .into());
+                    }
+                } else {
                     let eval_result = cursor.evaluate();
                     let value = match eval_result.kind() {
                         EvalResultKind::Int => {
@@ -228,20 +286,7 @@ impl Parser {
                         EvalResultKind::StrLiteral => Some(Value::Str(
                             eval_result.as_str().unwrap().to_str().unwrap().to_string(),
                         )),
-                        EvalResultKind::Other => {
-                            let tokens = cursor.tokens();
-
-                            let token_string_refs: Vec<StringRef> = (0..tokens.len())
-                                .map(|i| tokens.get(i).unwrap().spelling())
-                                .collect();
-
-                            let token_strings: Vec<&str> = token_string_refs
-                                .iter()
-                                .map(|t| t.to_str().unwrap())
-                                .collect();
-
-                            parse_iid(&token_strings)?.map(Value::Other)
-                        }
+                        EvalResultKind::Other => self.other_constant(cursor, &type_)?,
                     };
 
                     if let Some(value) = value {
@@ -432,6 +477,8 @@ impl Parser {
             &mut offsets,
         )?;
 
+        refuse_overloads(&name, &virtual_methods)?;
+
         if !virtual_methods.is_empty() {
             // The vtable pointer.
             natural_align = natural_align.max(POINTER_ALIGN);
@@ -466,6 +513,150 @@ impl Parser {
                 offsets,
             }),
         })
+    }
+
+    /// An object-like macro of the headers whose whole body is one string literal becomes a
+    /// `FIDString` constant. Every other macro is not a constant (a function-like macro, an
+    /// attribute, a number spelled by an expression) and is left to the C++ preprocessor.
+    fn visit_macro(
+        &self,
+        namespace: &mut Namespace,
+        cursor: &Cursor,
+    ) -> Result<(), Box<dyn Error>> {
+        let in_headers = cursor
+            .location()
+            .file_location()
+            .file_name()
+            .is_some_and(|file| file.to_str().unwrap().contains("/pluginterfaces/"));
+        if !in_headers || cursor.is_macro_function_like() {
+            return Ok(());
+        }
+
+        let tokens = cursor.tokens();
+        let spellings: Vec<StringRef> = (0..tokens.len())
+            .map(|i| tokens.get(i).unwrap().spelling())
+            .collect();
+        let spellings: Vec<&str> = spellings.iter().map(|t| t.to_str().unwrap()).collect();
+        let [name, literal] = spellings.as_slice() else {
+            return Ok(());
+        };
+        let Some(text) = literal.strip_prefix('"').and_then(|t| t.strip_suffix('"')) else {
+            return Ok(());
+        };
+
+        let mut value = String::new();
+        let mut chars = text.chars();
+        while let Some(c) = chars.next() {
+            if c != '\\' {
+                value.push(c);
+                continue;
+            }
+            value.push(match chars.next() {
+                Some('n') => '\n',
+                Some('r') => '\r',
+                Some('t') => '\t',
+                Some('0') => '\0',
+                Some('\\') => '\\',
+                Some('"') => '"',
+                other => {
+                    return Err(format!(
+                        "error at {}: the string macro {name} has the escape {other:?}; translate \
+                         it in generator/src/parse.rs",
+                        cursor.location()
+                    )
+                    .into());
+                }
+            });
+        }
+
+        let type_ = Type::Pointer {
+            is_const: true,
+            pointee: Box::new(Type::Char),
+        };
+        namespace.constants.push(Constant {
+            name: name.to_string(),
+            value: self.single((type_, Value::Str(value))),
+        });
+        Ok(())
+    }
+
+    /// A constant clang does not evaluate to a number or a string: an interface id, another
+    /// constant, or an array of integers. Anything else is an error unless it is in
+    /// [`SKIP_CONSTANTS`].
+    fn other_constant(
+        &self,
+        cursor: &Cursor,
+        type_: &clang::Type,
+    ) -> Result<Option<Value>, Box<dyn Error>> {
+        let tokens = cursor.tokens();
+        let token_string_refs: Vec<StringRef> = (0..tokens.len())
+            .map(|i| tokens.get(i).unwrap().spelling())
+            .collect();
+        let tokens: Vec<&str> = token_string_refs
+            .iter()
+            .map(|t| t.to_str().unwrap())
+            .collect();
+
+        if let Some(iid) = parse_iid(&tokens)? {
+            return Ok(Some(Value::Other(iid)));
+        }
+
+        let initializer: Vec<&str> = match tokens.iter().position(|t| *t == "=") {
+            Some(equals) => tokens[equals + 1..].to_vec(),
+            None => Vec::new(),
+        };
+
+        // `const FIDString kPlatformString = kPlatformStringWin;`
+        if let [name] = initializer.as_slice() {
+            if name.chars().all(|c| c.is_alphanumeric() || c == '_')
+                && !name.starts_with(char::is_numeric)
+            {
+                return Ok(Some(Value::Other(name.to_string())));
+            }
+        }
+
+        // `const char16 kEmptyString16[] = { 0 };`
+        if type_.canonical_type().kind() == TypeKind::ConstantArray {
+            if let [open, items @ .., close] = initializer.as_slice() {
+                let elements: Vec<&&str> = items.iter().filter(|t| **t != ",").collect();
+                let is_integer = |t: &str| t.chars().next().is_some_and(|c| c.is_ascii_digit());
+                if *open == "{" && *close == "}" && !elements.is_empty() {
+                    if elements.iter().all(|t| is_integer(t)) {
+                        let list: Vec<&str> = elements.iter().map(|t| **t).collect();
+                        return Ok(Some(Value::Other(format!("[{}]", list.join(", ")))));
+                    }
+                    // An array of strings ended by `nullptr`: `FIDString[]`.
+                    let strings: Option<Vec<String>> = elements
+                        .iter()
+                        .map(|t| {
+                            if **t == "nullptr" {
+                                Some("::core::ptr::null()".to_string())
+                            } else {
+                                let text = t.strip_prefix('"')?.strip_suffix('"')?;
+                                (!text.contains(['\\', '"'])).then(|| {
+                                    format!("b\"{text}\\0\".as_ptr() as *const ::core::ffi::c_char")
+                                })
+                            }
+                        })
+                        .collect();
+                    if let Some(strings) = strings {
+                        return Ok(Some(Value::Other(format!("[{}]", strings.join(", ")))));
+                    }
+                }
+            }
+        }
+
+        let name = self.canonical_name(cursor);
+        if is_skipped_constant(&name) {
+            return Ok(None);
+        }
+        Err(format!(
+            "error at {}: cannot translate the constant {name} (`{}`); translate it in \
+             generator/src/parse.rs or add it to SKIP_CONSTANTS with the reason",
+            cursor.location(),
+            tokens.join(" ")
+        )
+        .into())
     }
 
     fn collect_bases(&self, decl: &Cursor) -> Result<Vec<Base>, Box<dyn Error>> {
@@ -689,4 +880,131 @@ fn flush_bit_run(
     *runs += 1;
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn method(name: &str) -> Method {
+        Method {
+            name: name.to_string(),
+            arguments: Vec::new(),
+            result_type: Type::Void,
+        }
+    }
+
+    #[test]
+    fn distinct_virtual_methods_are_accepted() {
+        assert!(refuse_overloads("A", &[method("a"), method("b")]).is_ok());
+    }
+
+    #[test]
+    fn an_overloaded_virtual_method_is_refused_by_name() {
+        let error = refuse_overloads("Steinberg::IFoo", &[method("a"), method("b"), method("a")])
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.contains("Steinberg::IFoo") && error.contains("virtual method a"),
+            "{error}"
+        );
+    }
+
+    #[test]
+    fn a_skipped_constant_matches_by_suffix_and_by_name() {
+        assert!(is_skipped_constant("Steinberg::IBStream::iid"));
+        assert!(!is_skipped_constant("Steinberg::iid_not"));
+    }
+
+    /// These tests run libclang over a snippet (they need libclang, found as the generator finds
+    /// it: `LIBCLANG_PATH`).
+    mod snippets {
+        use super::*;
+        use crate::clang::TranslationUnit;
+        use crate::targets::TARGETS;
+
+        fn parse_for(source: &str, target: usize) -> Result<Namespace, String> {
+            clang_sys::load().expect("libclang is installed (set LIBCLANG_PATH)");
+            let unit = TranslationUnit::new(source, &[], &[], TARGETS[target].clang)
+                .map_err(|e| e.to_string())?;
+            parse(&unit.cursor(), target).map_err(|e| e.to_string())
+        }
+
+        fn parse_all(source: &str) -> Result<Namespace, String> {
+            let mut all: Option<Namespace> = None;
+            for target in 0..TARGETS.len() {
+                let parsed = parse_for(source, target)?;
+                match &mut all {
+                    None => all = Some(parsed),
+                    Some(all) => all.merge(parsed).map_err(|e| e.to_string())?,
+                }
+            }
+            Ok(all.unwrap())
+        }
+
+        #[test]
+        fn an_unsigned_bit_field_is_accepted() {
+            parse_all("struct S { unsigned a : 3; unsigned b : 5; };").unwrap();
+        }
+
+        #[test]
+        fn a_signed_bit_field_is_refused() {
+            let error = parse_all("struct S { int a : 3; };").unwrap_err();
+            assert!(
+                error.contains("S::a") && error.contains("unsigned"),
+                "{error}"
+            );
+        }
+
+        #[test]
+        fn a_packed_record_is_refused() {
+            let error =
+                parse_all("#pragma pack(push, 1)\nstruct S { char a; int b; };\n#pragma pack(pop)")
+                    .unwrap_err();
+            assert!(error.contains('S'), "{error}");
+        }
+
+        #[test]
+        fn an_overloaded_virtual_method_is_refused() {
+            let error =
+                parse_all("struct I { virtual void f(int) = 0; virtual void f(float) = 0; };")
+                    .unwrap_err();
+            assert!(error.contains("overloads the virtual method f"), "{error}");
+        }
+
+        #[test]
+        fn a_constant_that_cannot_be_translated_is_an_error_naming_it() {
+            let error =
+                parse_all("struct P { int a; }; static const P kPair = { 1 };").unwrap_err();
+            assert!(error.contains("kPair"), "{error}");
+        }
+
+        #[test]
+        fn a_mutable_global_is_an_error_naming_it() {
+            let error = parse_all("static int kCounter = 3;").unwrap_err();
+            assert!(error.contains("kCounter"), "{error}");
+        }
+
+        #[test]
+        fn a_difference_between_targets_that_is_not_a_layout_or_value_is_an_error() {
+            // A field present on one OS only changes the record's shape, not just its layout.
+            let error =
+                parse_all("struct S {\n#ifdef __APPLE__\n int a;\n#else\n int b;\n#endif\n};")
+                    .unwrap_err();
+            assert!(error.contains('S'), "{error}");
+        }
+
+        #[test]
+        fn a_value_that_differs_between_targets_becomes_a_cfg_group() {
+            let all = parse_all("static const long kLong = sizeof(long);").unwrap();
+            assert_eq!(all.constants[0].value.groups().len(), 2);
+        }
+
+        #[test]
+        fn a_string_macro_becomes_a_constant() {
+            let all = parse_for("#define kName \"Name\"\nstruct X{};", 0);
+            // A macro outside a `pluginterfaces` directory is not one of the headers' own.
+            assert!(all.unwrap().constants.is_empty());
+        }
+    }
 }

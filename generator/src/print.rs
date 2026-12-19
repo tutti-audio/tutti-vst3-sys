@@ -1,6 +1,6 @@
 // Adapted from `com-scrape` (https://github.com/coupler-rs/vst3-rs), Copyright (c) Micah Johnston,
 // MIT OR Apache-2.0; see NOTICE. Changes: per-target `cfg`s for what differs between targets,
-// layout assertions, bit-field accessors, `repr(packed)`, and the paths of the support types.
+// layout assertions, bit-field accessors, and the paths of the support types.
 
 //! Prints the model as Rust.
 
@@ -111,7 +111,11 @@ impl<W: Write> RustPrinter<W> {
                     Value::Signed(value) => write!(self.sink, "{value:?}")?,
                     Value::Unsigned(value) => write!(self.sink, "{value:?}")?,
                     Value::Float(value) => write!(self.sink, "{value:?}")?,
-                    Value::Str(value) => write!(self.sink, "b\"{value}\\0\".as_ptr() as *const ::core::ffi::c_char")?,
+                    Value::Str(value) => write!(
+                        self.sink,
+                        "b\"{}\\0\".as_ptr() as *const ::core::ffi::c_char",
+                        escape_bytes(value)?
+                    )?,
                     Value::Other(value) => write!(self.sink, "{value}")?,
                 }
                 writeln!(self.sink, ";")?;
@@ -612,6 +616,7 @@ impl<W: Write> RustPrinter<W> {
 
         for arg in &method.arguments {
             let arg_name = &arg.name;
+            refuse_shadowing(&method.name, arg_name)?;
             if arg.name.is_empty() {
                 write!(self.sink, "{indent}_{unnamed_counter}: ")?;
                 unnamed_counter += 1;
@@ -832,5 +837,65 @@ mod tests {
         );
         assert!(out.contains("size_of::<R>() == 8"), "{out}");
         assert!(out.contains("size_of::<R>() == 4"), "{out}");
+    }
+}
+
+/// The text of a Rust byte string literal for `text`. Only printable ASCII and the escapes of
+/// `\n`, `\r` and `\t` occur in the headers; anything else is refused.
+/// Names the shims bind in their bodies: a parameter of the same name would shadow them.
+const SHIM_NAMES: [&str; 4] = ["this", "ptr", "header_ptr", "OFFSET"];
+
+/// A parameter named like a local of the generated shims is refused, as it would change what the
+/// shim calls.
+fn refuse_shadowing(method: &str, argument: &str) -> io::Result<()> {
+    if SHIM_NAMES.contains(&argument) {
+        return Err(io::Error::other(format!(
+            "the method {method} has a parameter named {argument}, which the generated shims use \
+             for their own locals: rename it in the printer"
+        )));
+    }
+    Ok(())
+}
+
+fn escape_bytes(text: &str) -> io::Result<String> {
+    let mut out = String::new();
+    for c in text.chars() {
+        match c {
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            ' '..='~' => out.push(c),
+            _ => {
+                return Err(io::Error::other(format!(
+                    "the string {text:?} has a character the printer does not escape"
+                )));
+            }
+        }
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod shadow_tests {
+    use super::*;
+
+    #[test]
+    fn a_parameter_named_like_a_shim_local_is_refused() {
+        for name in SHIM_NAMES {
+            let error = refuse_shadowing("m", name).unwrap_err().to_string();
+            assert!(
+                error.contains(name) && error.contains("method m"),
+                "{error}"
+            );
+        }
+        assert!(refuse_shadowing("m", "pointer").is_ok());
+    }
+
+    #[test]
+    fn a_string_is_escaped_as_a_byte_string() {
+        assert_eq!(escape_bytes("a\r\n\"\\").unwrap(), "a\\r\\n\\\"\\\\");
+        assert!(escape_bytes("é").is_err());
     }
 }

@@ -14,7 +14,12 @@ use super::{ComPtr, ComRef, Guid, Interface};
 ///
 /// The generated virtual tables are written against this trait, so that they do not hard-code any
 /// reference counting or layout. [`ComWrapper`] is the only implementation.
-pub trait Wrapper<C: Class + ?Sized> {
+///
+/// # Safety
+///
+/// The implementation must keep the contract of each method: the generated virtual tables
+/// build their `SAFETY` arguments on it.
+pub unsafe trait Wrapper<C: Class + ?Sized> {
     /// Given a pointer to an object's header, returns a pointer to the object itself.
     ///
     /// # Safety
@@ -29,7 +34,8 @@ pub trait Wrapper<C: Class + ?Sized> {
     /// `ptr` must point to a live object.
     unsafe fn header_from_data(ptr: *mut C) -> *mut Header<C>;
 
-    /// Increments the reference count of an object and returns the resulting count.
+    /// Increments the reference count of an object and returns the resulting count. Under
+    /// contention the count is approximate, as COM allows: it is for diagnostics only.
     ///
     /// # Safety
     ///
@@ -239,7 +245,9 @@ impl<C: Class> ComWrapper<C> {
     }
 }
 
-impl<C: Class> Wrapper<C> for ComWrapper<C> {
+// SAFETY: the methods keep the contracts the trait states: they are the layout of
+// `ComWrapperInner` and the strong count of its `Arc`.
+unsafe impl<C: Class> Wrapper<C> for ComWrapper<C> {
     #[inline]
     unsafe fn data_from_header(ptr: *mut Header<C>) -> *mut C {
         // SAFETY: the header is `header_offset` bytes into a live `repr(C)` allocation, and the
@@ -287,10 +295,33 @@ impl<C: Class> ComWrapper<C> {
     /// Allocates an object and its header and moves `data` into it.
     ///
     /// The count starts at one: this `ComWrapper`.
+    ///
+    /// The class must be `Send + Sync + 'static`: a plugin holds raw pointers to the object and
+    /// may call its methods, `addRef` and `release` from any thread, and the last `release` drops
+    /// the value on the thread it is called on. A class with state that only one thread may touch
+    /// (a `Cell`, a `RefCell`, a main-thread-only handle) is refused:
+    ///
+    /// ```compile_fail
+    /// use std::cell::Cell;
+    /// use tutti_vst3_sys::{Class, ComWrapper, Steinberg::Vst::IHostApplication};
+    ///
+    /// struct NotSync(Cell<u32>);
+    /// impl Class for NotSync {
+    ///     type Interfaces = (IHostApplication,);
+    /// }
+    /// // `NotSync` is neither `Send` nor `Sync`.
+    /// let _ = ComWrapper::new(NotSync(Cell::new(0)));
+    /// ```
+    ///
+    /// Such state belongs behind a type that checks the thread, in the safe layer.
+    ///
+    /// The last reference may be released on any thread the plugin chooses, the audio thread
+    /// included, and that thread then runs the value's `Drop` and frees the allocation. An object
+    /// that must not die there is kept alive by the host holding a reference of its own.
     #[inline]
     pub fn new(data: C) -> ComWrapper<C>
     where
-        C: 'static,
+        C: Send + Sync + 'static,
         C::Interfaces: MakeHeader<C, Self>,
     {
         ComWrapper {

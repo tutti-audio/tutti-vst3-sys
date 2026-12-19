@@ -100,7 +100,10 @@ pub fn cfg_for(targets: &[TargetId]) -> Option<String> {
 
 /// The `cfg` predicate true on exactly the supported targets.
 pub fn cfg_supported() -> String {
-    all_of(&(0..TARGETS.len()).collect::<Vec<_>>())
+    // Windows is MSVC only: the layouts and the vtable order of the headers are the MSVC ABI's
+    // (windows-gnu is refused, not guessed).
+    let all = all_of(&(0..TARGETS.len()).collect::<Vec<_>>());
+    format!("all({all}, any(not(target_os = \"windows\"), target_env = \"msvc\"))")
 }
 
 #[cfg(test)]
@@ -145,5 +148,10 @@ mod tests {
             cfg_for(&[0, 3]).unwrap(),
             "any(all(target_arch = \"x86_64\", target_os = \"linux\"), all(target_arch = \"aarch64\", target_os = \"macos\"))"
         );
+    }
+
+    #[test]
+    fn the_supported_gate_refuses_windows_without_msvc() {
+        assert!(cfg_supported().contains("target_env = \"msvc\""));
     }
 }

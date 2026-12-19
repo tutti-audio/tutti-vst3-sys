@@ -30,15 +30,46 @@ const SDK_TAG: &str = "v3.8.0_build_66";
 
 /// Headers that are not interfaces: they use the C++ library, or are pragmas that only make
 /// sense inside the header that includes them.
-const SKIP_HEADERS: [&str; 7] = [
-    "base/funknownimpl.h",
-    "base/ustring.h",
-    "test/itest.h",
-    "vst/ivsttestplugprovider.h",
-    "base/falignpush.h",
-    "base/falignpop.h",
-    "vst/vstpshpack4.h",
+const SKIP_HEADERS: [(&str, &str); 7] = [
+    (
+        "base/funknownimpl.h",
+        "C++ smart-pointer templates over FUnknown: not an ABI",
+    ),
+    (
+        "base/ustring.h",
+        "C++ string helper classes with inline code: not an ABI",
+    ),
+    (
+        "test/itest.h",
+        "interfaces of the SDK's own test framework: not applicable to a host or plugin",
+    ),
+    (
+        "vst/ivsttestplugprovider.h",
+        "the SDK's test-plugin provider: not applicable to a host or plugin",
+    ),
+    (
+        "base/falignpush.h",
+        "pack pragmas, applied only on 32-bit Windows, which is not a target",
+    ),
+    (
+        "base/falignpop.h",
+        "pack pragmas, applied only on 32-bit Windows, which is not a target",
+    ),
+    (
+        "vst/vstpshpack4.h",
+        "pack pragmas, applied only on 32-bit Windows, which is not a target",
+    ),
 ];
+
+/// The libclang major version the bindings are generated with: another major may order or spell
+/// things differently, so it is refused.
+const LIBCLANG_MAJOR: u32 = 22;
+
+/// The major version in a `clang version 22.1.8 (...)` string.
+fn libclang_major(version: &str) -> Option<u32> {
+    let rest = version.split("version ").nth(1)?;
+    rest.split('.').next()?.trim().parse().ok()
+}
 
 fn find_headers(dir: &Path, relative: &Path, headers: &mut Vec<String>) -> std::io::Result<()> {
     for entry in fs::read_dir(dir)? {
@@ -65,9 +96,25 @@ struct IncludeRoot(PathBuf);
 
 impl IncludeRoot {
     fn new(headers: &Path) -> Result<IncludeRoot, Box<dyn Error>> {
-        let root =
-            std::env::temp_dir().join(format!("tutti-vst3-sys-generator-{}", std::process::id()));
-        fs::create_dir_all(&root)?;
+        // `create_dir` fails when the name exists, so a directory another process (or an attacker)
+        // made is never reused: try fresh names.
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.subsec_nanos());
+        let mut attempt = 0u32;
+        let root = loop {
+            let candidate = std::env::temp_dir().join(format!(
+                "tutti-vst3-sys-generator-{}-{nanos}-{attempt}",
+                std::process::id()
+            ));
+            match fs::create_dir(&candidate) {
+                Ok(()) => break candidate,
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists && attempt < 100 => {
+                    attempt += 1;
+                }
+                Err(e) => return Err(e.into()),
+            }
+        };
         let root = IncludeRoot(root);
         root.link(headers)?;
         Ok(root)
@@ -92,6 +139,12 @@ impl Drop for IncludeRoot {
 }
 
 fn generate(headers: &Path) -> Result<String, Box<dyn Error>> {
+    // The bit-field offsets and sizes are read from a little-endian libclang's view of the
+    // headers; every supported target is little-endian, and the generator checks its own host
+    // layout assumptions the same way.
+    if !cfg!(target_endian = "little") {
+        return Err("the generator runs on a little-endian host only".into());
+    }
     let types = fs::read_to_string(headers.join("vst/vsttypes.h"))?;
     let version_string = format!("\"VST {SDK_VERSION}\"");
     if !types.contains(&version_string) {
@@ -104,7 +157,7 @@ fn generate(headers: &Path) -> Result<String, Box<dyn Error>> {
 
     let mut names = Vec::new();
     find_headers(headers, Path::new(""), &mut names)?;
-    names.retain(|name| !SKIP_HEADERS.contains(&name.as_str()));
+    names.retain(|name| !SKIP_HEADERS.iter().any(|(skipped, _)| skipped == name));
     names.sort();
     let mut source = String::new();
     for name in &names {
@@ -115,6 +168,14 @@ fn generate(headers: &Path) -> Result<String, Box<dyn Error>> {
     let stubs = Path::new(env!("CARGO_MANIFEST_DIR")).join("stubs");
 
     clang_sys::load()?;
+    let version = clang::clang_version();
+    if libclang_major(&version) != Some(LIBCLANG_MAJOR) {
+        return Err(format!(
+            "the bindings are generated with libclang {LIBCLANG_MAJOR}, found `{version}`: set \
+             LIBCLANG_PATH to a libclang {LIBCLANG_MAJOR}"
+        )
+        .into());
+    }
 
     let mut namespace: Option<model::Namespace> = None;
     for (id, target) in TARGETS.iter().enumerate() {
@@ -158,11 +219,27 @@ fn generate(headers: &Path) -> Result<String, Box<dyn Error>> {
     for target in &TARGETS {
         writeln!(out, "//   {} ({} {})", target.clang, target.arch, target.os)?;
     }
+    writeln!(out, "//")?;
+    writeln!(out, "// Generated with libclang {LIBCLANG_MAJOR}.")?;
+    writeln!(out, "//")?;
+    writeln!(
+        out,
+        "// Left out on purpose (each is `not applicable` or a C++ implementation detail):"
+    )?;
+    for (header, reason) in &SKIP_HEADERS {
+        writeln!(out, "//   header {header}: {reason}")?;
+    }
+    for (name, reason) in &parse::SKIP_CONSTANTS {
+        writeln!(out, "//   constant {name}: {reason}")?;
+    }
+    for name in &parse::SKIP_TYPES {
+        writeln!(out, "//   type {name}: a C++ helper class, not an ABI")?;
+    }
     writeln!(out)?;
     writeln!(out, "#[cfg(not({}))]", targets::cfg_supported())?;
     writeln!(
         out,
-        "compile_error!(\"tutti-vst3-sys supports x86_64 and aarch64 on Linux, macOS and Windows only: its struct layouts are checked for those\");"
+        "compile_error!(\"tutti-vst3-sys supports x86_64 and aarch64 on Linux, macOS and Windows (MSVC) only: its struct layouts are checked for those\");"
     )?;
     let mut printer = print::RustPrinter::new(&mut out);
     printer.print_namespace(&namespace)?;
@@ -190,5 +267,20 @@ fn main() -> ExitCode {
             eprintln!("error: {e}");
             ExitCode::FAILURE
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_major_version_is_read_from_libclangs_string() {
+        assert_eq!(
+            libclang_major("clang version 22.1.8 (Fedora 22.1.8-1)"),
+            Some(22)
+        );
+        assert_eq!(libclang_major("Ubuntu clang version 18.1.3"), Some(18));
+        assert_eq!(libclang_major("something else"), None);
     }
 }
