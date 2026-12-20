@@ -309,3 +309,61 @@ fn concurrent_add_ref_and_release_balance_and_free_nothing() {
     drop(host);
     assert_eq!(drops.load(Ordering::SeqCst), 1);
 }
+
+#[test]
+fn a_lent_object_the_plugin_only_calls_stays_untouched() {
+    let (host, _) = host();
+    let handler = host.as_com_ref::<IComponentHandler>().unwrap();
+    // SAFETY: `handler` points to the live allocation.
+    assert_eq!(unsafe { handler.beginEdit(7) }, 7);
+    let mut out = ptr::dangling_mut::<c_void>();
+    let object = handler.as_ptr() as *mut FUnknown;
+    // SAFETY: `object` is live; a refused query takes no reference.
+    let result = unsafe { query_raw(object, &IComponent_iid, &mut out) };
+    assert_eq!(result, kNoInterface);
+    assert!(!host.count_touched());
+    assert_eq!(host.ref_count(), 1);
+}
+
+#[test]
+fn a_stray_release_that_cancels_a_real_reference_still_reads_touched() {
+    // One part of a plugin keeps a reference; another releases one it never took. The count
+    // reads as the owner's alone, which is the case the flag exists for.
+    let (host, _) = host();
+    let object = host.as_com_ref::<IHostApplication>().unwrap().as_ptr() as *mut FUnknown;
+    // SAFETY: `object` is live; a pinned `release` frees nothing.
+    unsafe {
+        (vtbl(object).addRef)(object);
+        (vtbl(object).release)(object);
+    }
+    assert_eq!(host.ref_count(), 1);
+    assert!(host.count_touched());
+}
+
+#[test]
+fn a_successful_query_touches_the_count() {
+    let (host, _) = host();
+    let object = host.as_com_ref::<IHostApplication>().unwrap().as_ptr() as *mut FUnknown;
+    let mut out: *mut c_void = ptr::null_mut();
+    // SAFETY: `object` is live and `out` a place to write a pointer to.
+    let result = unsafe { query_raw(object, &IHostApplication_iid, &mut out) };
+    assert_eq!(result, kResultOk);
+    assert!(host.count_touched());
+}
+
+#[test]
+fn a_release_past_zero_touches_the_count() {
+    let (host, _) = host();
+    let object = host.as_com_ref::<IHostApplication>().unwrap().as_ptr() as *mut FUnknown;
+    // SAFETY: `object` is live; a pinned `release` frees nothing. Two releases for the owner's
+    // one count: the second is past zero.
+    unsafe {
+        assert_eq!((vtbl(object).release)(object), 0);
+        assert!(
+            !host.count_touched(),
+            "a release that the count covers is not past zero"
+        );
+        assert_eq!((vtbl(object).release)(object), 0);
+    }
+    assert!(host.count_touched());
+}

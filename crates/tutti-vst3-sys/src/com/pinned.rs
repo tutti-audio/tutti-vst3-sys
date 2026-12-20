@@ -5,15 +5,17 @@ use std::fmt;
 use std::mem;
 use std::ops::Deref;
 use std::ptr::NonNull;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use super::{Class, ComPtr, ComRef, Header, Interface, InterfaceList, MakeHeader, Wrapper};
 
-/// The allocation of a pinned object: the header the plugin sees, the count, then the Rust value.
+/// The allocation of a pinned object: the header the plugin sees, the count, whether the count
+/// ever moved, then the Rust value.
 #[repr(C)]
 struct PinnedInner<C: Class> {
     header: Header<C>,
     count: AtomicUsize,
+    touched: AtomicBool,
     data: C,
 }
 
@@ -39,6 +41,15 @@ struct PinnedInner<C: Class> {
 ///   never released) are therefore both harmless to memory: the first leaves a count that reads
 ///   too low, the second one that reads too high, and the object stays readable and callable
 ///   until the owner drops it.
+/// - **Whether the count moved.** Because the count cannot say *who* holds a reference (one
+///   stray `release` from one part of a plugin cancels a real `addRef` from another),
+///   [`count_touched`](Self::count_touched) is the reading an owner decides from: it turns true,
+///   and stays true, at the first `addRef` (a `queryInterface` that answers an interface adds
+///   one) or the first `release` with the count at zero. An object handed out only through
+///   [`as_com_ref`](Self::as_com_ref) to a plugin that follows the COM rules for an object it was
+///   lent for one call never touches it; an owner that frees only an untouched object never
+///   frees one a plugin may still reach through a counted reference. The owner's own
+///   [`to_com_ptr`](Self::to_com_ptr) touches it too.
 /// - **The owner frees.** Dropping the `PinnedWrapper` drops the value and frees the allocation
 ///   exactly once, on the dropping thread, even if pointers are outstanding. A [`ComPtr`] or a
 ///   raw interface pointer used after that is a use after free: **a plugin keeping a pointer
@@ -128,6 +139,7 @@ impl<C: Class> PinnedWrapper<C> {
         let inner = Box::new(PinnedInner {
             header: C::Interfaces::HEADER,
             count: AtomicUsize::new(1),
+            touched: AtomicBool::new(false),
             data,
         });
         PinnedWrapper {
@@ -141,6 +153,15 @@ impl<C: Class> PinnedWrapper<C> {
     pub fn ref_count(&self) -> usize {
         // SAFETY: `inner` points to a live allocation.
         unsafe { (*self.inner.as_ptr()).count.load(Ordering::Relaxed) }
+    }
+
+    /// Whether the count has ever moved: true, for good, from the first `addRef` or the first
+    /// `release` past zero. See the [type docs](Self): this, not [`ref_count`](Self::ref_count),
+    /// says whether a plugin may hold a counted reference.
+    #[inline]
+    pub fn count_touched(&self) -> bool {
+        // SAFETY: `inner` points to a live allocation.
+        unsafe { (*self.inner.as_ptr()).touched.load(Ordering::Acquire) }
     }
 
     /// If `I` is in the class's interface list, or is a base of one, a [`ComRef`] to the object
@@ -196,9 +217,13 @@ unsafe impl<C: Class> Wrapper<C> for PinnedWrapper<C> {
 
     #[inline]
     unsafe fn add_ref(ptr: *mut C) -> usize {
-        // SAFETY: `ptr` is in a live allocation, whose count is atomic.
-        let count = unsafe { &(*Self::inner_from_data(ptr)).count };
-        match count.try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_add(1)) {
+        // SAFETY: `ptr` is in a live allocation, whose count and flag are atomic.
+        let inner = unsafe { &*Self::inner_from_data(ptr) };
+        inner.touched.store(true, Ordering::Release);
+        match inner
+            .count
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_add(1))
+        {
             Ok(before) => before + 1,
             Err(saturated) => saturated,
         }
@@ -206,11 +231,17 @@ unsafe impl<C: Class> Wrapper<C> for PinnedWrapper<C> {
 
     #[inline]
     unsafe fn release(ptr: *mut C) -> usize {
-        // SAFETY: `ptr` is in a live allocation, whose count is atomic.
-        let count = unsafe { &(*Self::inner_from_data(ptr)).count };
-        match count.try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_sub(1)) {
+        // SAFETY: `ptr` is in a live allocation, whose count and flag are atomic.
+        let inner = unsafe { &*Self::inner_from_data(ptr) };
+        match inner
+            .count
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_sub(1))
+        {
             Ok(before) => before - 1,
-            Err(zero) => zero,
+            Err(zero) => {
+                inner.touched.store(true, Ordering::Release);
+                zero
+            }
         }
     }
 }
