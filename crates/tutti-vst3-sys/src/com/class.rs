@@ -13,7 +13,8 @@ use super::{ComPtr, ComRef, Guid, Interface};
 /// value are, and the reference count.
 ///
 /// The generated virtual tables are written against this trait, so that they do not hard-code any
-/// reference counting or layout. [`ComWrapper`] is the only implementation.
+/// reference counting or layout. [`ComWrapper`] and [`PinnedWrapper`](super::PinnedWrapper) are the
+/// implementations.
 ///
 /// # Safety
 ///
@@ -43,7 +44,8 @@ pub unsafe trait Wrapper<C: Class + ?Sized> {
     unsafe fn add_ref(ptr: *mut C) -> usize;
 
     /// Decrements the reference count of an object and returns the resulting count. The object
-    /// is dropped and freed when the count reaches zero.
+    /// is dropped and freed when the count reaches zero, for an implementation that frees by count
+    /// (`ComWrapper`); `PinnedWrapper`'s never frees and tolerates a caller that owns no reference.
     ///
     /// # Safety
     ///

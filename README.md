@@ -24,6 +24,9 @@ cargo run -p tutti-vst3-sys-generator -- vendor/vst3_pluginterfaces crates/tutti
 - `Class` and `ComWrapper`, to implement several interfaces on one host object. The crate docs
   state the contract the object keeps (`'static`, the reference count, `FUnknown` identity,
   release on any thread); a failed `queryInterface` writes null to `*obj`.
+- `PinnedWrapper`, the same for an object whose lifetime the owner decides: a plugin's `addRef` and
+  `release` only move a saturating counter and never free, and the owner's drop frees. For
+  objects a plugin gets for the length of a call, and may over-release.
 - `uid`, which builds a `TUID` from the four words of `DECLARE_CLASS_IID`, in Windows' GUID byte
   order on Windows and big-endian words elsewhere.
 

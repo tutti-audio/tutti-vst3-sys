@@ -7,9 +7,11 @@
 //! them: reference counting, threads, and the contract of a host object.
 
 mod class;
+mod pinned;
 mod ptr;
 
 pub use class::{Class, ComWrapper, Construct, Header, InterfaceList, MakeHeader, Wrapper};
+pub use pinned::PinnedWrapper;
 pub use ptr::{ComPtr, ComRef, SmartPtr};
 
 use std::ffi::c_void;

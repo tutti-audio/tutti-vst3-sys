@@ -38,7 +38,8 @@
 //! # Interacting with COM objects
 //!
 //! [`ComPtr`] and [`ComRef`] call methods, cast between interfaces and manage reference counts;
-//! [`Class`] and [`ComWrapper`] implement interfaces in Rust.
+//! [`Class`] and [`ComWrapper`] implement interfaces in Rust; [`PinnedWrapper`] does the same for
+//! an object that the owner frees and no count does.
 //!
 //! # Threads
 //!
@@ -202,6 +203,6 @@ mod bindings;
 pub use bindings::*;
 pub use com::{
     Class, ComPtr, ComRef, ComWrapper, Construct, Guid, Header, Inherits, Interface, InterfaceList,
-    MakeHeader, SmartPtr, Unknown, Wrapper,
+    MakeHeader, PinnedWrapper, SmartPtr, Unknown, Wrapper,
 };
 pub use support::uid;
