@@ -18,6 +18,13 @@
 #include "pluginterfaces/vst/ivsteditcontroller.h"
 #include "pluginterfaces/vst/ivsthostapplication.h"
 #include "pluginterfaces/vst/ivstmidimapping2.h"
+#include "pluginterfaces/vst/ivstnoteexpression.h"
+
+// Steinberg's own size and alignment checks of the structs: their `static_assert`s are compiled
+// by the platform's C++ compiler, so a header that changes a struct fails this build.
+// `vststructsizecheck.h` is a copy of the SDK's (see NOTICE); it includes the headers it checks.
+#include "pluginterfaces/base/typesizecheck.h"
+#include "vststructsizecheck.h"
 
 #if defined(_WIN32)
 #define EXPORT extern "C" __declspec(dllexport)
@@ -294,4 +301,101 @@ EXPORT void cxx_enums (int* out)
 	describe<Vst::ProcessModes> (out, 5);
 	describe<Vst::RestartFlags> (out, 6);
 	describe<Vst::ParameterInfo::ParameterFlags> (out, 7);
+}
+
+// ---------------------------------------------------------------------------------------------
+// The size and alignment the compiler gives each struct `vststructsizecheck.h` checks, in the
+// order of its `SMTG_TYPE_SIZE_CHECK` lines (duplicates of that list are the Rust test's to
+// catch: it compares the names and the count).
+
+namespace {
+
+struct StructInfo
+{
+	const char* name;
+	size_t size;
+	size_t align;
+};
+
+#define SMTG_STRUCT(Type) {#Type, sizeof (Steinberg::Type), alignof (Steinberg::Type)},
+#define SMTG_VST_STRUCT(Type) {#Type, sizeof (Steinberg::Vst::Type), alignof (Steinberg::Vst::Type)},
+
+const StructInfo struct_infos[] = {
+    SMTG_STRUCT (PFactoryInfo)
+    SMTG_STRUCT (PClassInfo)
+    SMTG_STRUCT (PClassInfo2)
+    SMTG_STRUCT (PClassInfoW)
+    SMTG_VST_STRUCT (ProcessSetup)
+    SMTG_VST_STRUCT (AudioBusBuffers)
+    SMTG_VST_STRUCT (ProcessData)
+    SMTG_VST_STRUCT (BusInfo)
+    SMTG_VST_STRUCT (RoutingInfo)
+    SMTG_VST_STRUCT (IContextMenuItem)
+    SMTG_VST_STRUCT (ParameterInfo)
+    SMTG_VST_STRUCT (NoteOnEvent)
+    SMTG_VST_STRUCT (NoteOffEvent)
+    SMTG_VST_STRUCT (DataEvent)
+    SMTG_VST_STRUCT (PolyPressureEvent)
+    SMTG_VST_STRUCT (ChordEvent)
+    SMTG_VST_STRUCT (ScaleEvent)
+    SMTG_VST_STRUCT (LegacyMIDICCOutEvent)
+    SMTG_VST_STRUCT (Event)
+    SMTG_VST_STRUCT (NoteExpressionValueDescription)
+    SMTG_VST_STRUCT (NoteExpressionValueEvent)
+    SMTG_VST_STRUCT (NoteExpressionTextEvent)
+    SMTG_VST_STRUCT (NoteExpressionTypeInfo)
+    SMTG_VST_STRUCT (KeyswitchInfo)
+    SMTG_VST_STRUCT (FrameRate)
+    SMTG_VST_STRUCT (Chord)
+    SMTG_VST_STRUCT (ProcessContext)
+    SMTG_VST_STRUCT (RepresentationInfo)
+    SMTG_VST_STRUCT (UnitInfo)
+    SMTG_VST_STRUCT (ProgramListInfo)};
+
+}
+
+EXPORT int cxx_struct_count ()
+{
+	return static_cast<int> (sizeof (struct_infos) / sizeof (struct_infos[0]));
+}
+
+// The name (NUL-terminated, static), size and alignment of struct `index`.
+EXPORT void cxx_struct_info (int index, const char** name, uint64_t* size, uint64_t* align)
+{
+	*name = struct_infos[index].name;
+	*size = struct_infos[index].size;
+	*align = struct_infos[index].align;
+}
+
+// The pinned host object, over-released: the C++ side releases references it does not own and
+// calls the object afterwards. Zero when every call still answered; nonzero names the failure.
+EXPORT int cxx_overrelease_host (FUnknown* host)
+{
+	Vst::IHostApplication* app = nullptr;
+	if (host->queryInterface (Vst::IHostApplication_iid, reinterpret_cast<void**> (&app)) !=
+	    kResultOk)
+		return 1;
+	// One reference is ours; the rest are the plugin's mistake.
+	for (int i = 0; i < 50; ++i)
+		app->release ();
+
+	// The object is still there: virtual calls and queries answer.
+	Vst::String128 name;
+	std::memset (name, 0, sizeof (name));
+	if (app->getName (name) != kResultOk)
+		return 2;
+	const Vst::TChar expected[] = {'T', 'u', 't', 't', 'i', 0x00E9, 0x4E2D, 0};
+	if (std::memcmp (name, expected, sizeof (expected)) != 0)
+		return 3;
+	Vst::IComponentHandler* handler = nullptr;
+	if (app->queryInterface (Vst::IComponentHandler_iid, reinterpret_cast<void**> (&handler)) !=
+	    kResultOk)
+		return 4;
+	if (handler->beginEdit (9) != kResultOk)
+		return 5;
+	handler->release ();
+	handler->release ();
+	if (handler->endEdit (9) != 4242)
+		return 6;
+	return 0;
 }

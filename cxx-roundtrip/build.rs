@@ -37,11 +37,13 @@ fn main() {
         .cpp(true)
         .std("c++14")
         .include(&include)
+        .include("cxx")
         .file("cxx/harness.cpp")
         .warnings(false)
         .compile("harness");
 
     println!("cargo:rerun-if-changed=cxx/harness.cpp");
+    println!("cargo:rerun-if-changed=cxx/vststructsizecheck.h");
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=../vendor/vst3_pluginterfaces");
 }

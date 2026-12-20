@@ -21,13 +21,14 @@ use tutti_vst3_sys::Steinberg::{
     FUnknown, IPlugFrame, IPlugFrameTrait, IPlugView, IPluginBase, IPluginBaseTrait, TUID,
     ViewRect, int32, kInvalidArgument, kResultOk, tresult,
 };
-use tutti_vst3_sys::{Class, ComPtr, ComWrapper};
+use tutti_vst3_sys::{Class, ComPtr, ComWrapper, PinnedWrapper};
 
 unsafe extern "C" {
     fn cxx_plugin_new() -> *mut IComponent;
     fn cxx_plugin_calls(component: *mut IComponent) -> *const c_char;
     fn cxx_plugin_refs(component: *mut IComponent) -> u32;
     fn cxx_call_host(host: *mut FUnknown, edits: *mut c_int) -> c_int;
+    fn cxx_overrelease_host(host: *mut FUnknown) -> c_int;
 }
 
 /// The calls the C++ object has logged so far.
@@ -254,4 +255,22 @@ fn cxx_calls_a_rust_host_object_through_virtual_calls() {
     );
     // Every reference the C++ side took, it released.
     assert_eq!(host.ref_count(), count);
+}
+
+#[test]
+fn cxx_over_releasing_a_pinned_host_object_neither_frees_nor_breaks_it() {
+    let host = PinnedWrapper::new(Host::default());
+    let unknown = host.as_com_ref::<FUnknown>().unwrap();
+
+    // SAFETY: the object is live until `host` drops, after the call.
+    let failed = unsafe { cxx_overrelease_host(unknown.as_ptr()) };
+    assert_eq!(failed, 0, "the C++ check with this number failed");
+
+    // The C++ side released fifty-two references for the two it took: the count sits at zero,
+    // and the object still answers.
+    assert_eq!(host.ref_count(), 0);
+    assert_eq!(*host.events.lock().unwrap(), ["begin(9)", "end(9)"]);
+    let app = host.to_com_ptr::<IHostApplication>().unwrap();
+    assert_eq!(host.ref_count(), 1);
+    drop(app);
 }

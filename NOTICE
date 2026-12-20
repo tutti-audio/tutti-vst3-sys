@@ -36,3 +36,16 @@ for what is named below.
        Licensed under the MIT License (LICENSE-STEINBERG)
 
    VST is a trademark of Steinberg Media Technologies GmbH.
+
+3. Steinberg's struct size check
+
+   cxx-roundtrip/cxx/vststructsizecheck.h is a verbatim copy of
+   public.sdk/source/vst/testsuite/vststructsizecheck.h of the VST 3 SDK 3.8.0 (the SDK that
+   carries it is https://github.com/steinbergmedia/vst3sdk), kept with its own licence header:
+
+       Copyright (c) Steinberg Media Technologies GmbH
+       Subject to the SDK's licence terms (LICENSE-STEINBERG)
+
+   The C++ round trip includes it so that the platform's C++ compiler checks the sizes and
+   alignments it lists. It is a test file of this repository and is not part of the published
+   crate.
