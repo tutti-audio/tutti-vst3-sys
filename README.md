@@ -1,6 +1,6 @@
 # tutti-vst3-sys
 
-Raw, `unsafe` Rust bindings to the VST3 interfaces (SDK 3.8.0), generated from Steinberg's
+Raw, `unsafe` Rust bindings to the VST® 3 interfaces (SDK 3.8.0), generated from Steinberg's
 `pluginterfaces` headers. The safe host binding built on them is `tutti-vst3` in
 [tutti-plugin-formats](https://github.com/tutti-audio/tutti-plugin-formats).
 
@@ -74,3 +74,7 @@ of `com-scrape` and `com-scrape-types` from
 [coupler-rs/vst3-rs](https://github.com/coupler-rs/vst3-rs) (MIT OR Apache-2.0, Micah Johnston);
 see `NOTICE`. The VST3 interface headers it is generated from are MIT-licensed by Steinberg Media
 Technologies GmbH (`vendor/vst3_pluginterfaces/LICENSE.txt`).
+
+## Trademarks
+
+VST is a registered trademark of Steinberg Media Technologies GmbH.

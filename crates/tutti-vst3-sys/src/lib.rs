@@ -1,4 +1,4 @@
-//! Raw, `unsafe` Rust bindings to the VST 3 interfaces (SDK 3.8.0), generated from Steinberg's
+//! Raw, `unsafe` Rust bindings to the VST® 3 interfaces (SDK 3.8.0), generated from Steinberg's
 //! `pluginterfaces` headers.
 //!
 //! These bindings are the C ABI and nothing else: no attempt is made to make the VST 3 API safe.
@@ -179,6 +179,10 @@
 //!   ```
 //! - **Panics.** A panic in a method of the class unwinds out of an `extern "system"` function
 //!   and aborts the process. A class that must not abort catches it itself.
+//!
+//! # Trademarks
+//!
+//! VST is a registered trademark of Steinberg Media Technologies GmbH.
 
 #![allow(non_upper_case_globals, non_camel_case_types, non_snake_case)]
 
