@@ -34,8 +34,8 @@ struct PinnedInner<C: Class> {
 /// # Contract
 ///
 /// - **The count.** [`ref_count`](Self::ref_count) starts at one (the owner) and every pointer
-///   handed out by [`to_com_ptr`](Self::to_com_ptr) or a `queryInterface` adds one. It is a
-///   diagnostic: the host never decides anything from it. It saturates at zero: a `release`
+///   handed out by [`to_com_ptr`](Self::to_com_ptr) or a `queryInterface` adds one. It is
+///   evidence of who still holds the object, not proof, and decides nothing here. It saturates at zero: a `release`
 ///   with the count at zero leaves it at zero and answers zero, and `addRef` saturates at
 ///   `usize::MAX`. Over-release (more releases than references) and under-release (a reference
 ///   never released) are therefore both harmless to memory: the first leaves a count that reads
@@ -151,7 +151,8 @@ impl<C: Class> PinnedWrapper<C> {
     /// [type docs](Self) for what it means: it saturates at zero and frees nothing.
     ///
     /// What a thread did with the object before a `release` that this count includes has happened
-    /// before this returns, so an owner that reads its own count alone may free the object.
+    /// before this returns, so an owner that frees on the strength of this count does not race those
+    /// uses. The count does not say that nobody else can reach the object: see the type docs.
     #[inline]
     pub fn ref_count(&self) -> usize {
         // SAFETY: `inner` points to a live allocation.
