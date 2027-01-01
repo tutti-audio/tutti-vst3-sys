@@ -149,10 +149,13 @@ impl<C: Class> PinnedWrapper<C> {
 
     /// The reference count: the owner and every pointer handed out and not yet released. See the
     /// [type docs](Self) for what it means: it saturates at zero and frees nothing.
+    ///
+    /// What a thread did with the object before a `release` that this count includes has happened
+    /// before this returns, so an owner that reads its own count alone may free the object.
     #[inline]
     pub fn ref_count(&self) -> usize {
         // SAFETY: `inner` points to a live allocation.
-        unsafe { (*self.inner.as_ptr()).count.load(Ordering::Relaxed) }
+        unsafe { (*self.inner.as_ptr()).count.load(Ordering::Acquire) }
     }
 
     /// Whether the count has ever moved: true, for good, from the first `addRef` or the first
@@ -235,7 +238,8 @@ unsafe impl<C: Class> Wrapper<C> for PinnedWrapper<C> {
         let inner = unsafe { &*Self::inner_from_data(ptr) };
         match inner
             .count
-            .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_sub(1))
+            // `Release`, as `Arc` does: the owner frees the object after it has read the count.
+            .try_update(Ordering::Release, Ordering::Relaxed, |n| n.checked_sub(1))
         {
             Ok(before) => before - 1,
             Err(zero) => {
